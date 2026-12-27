@@ -275,6 +275,8 @@
         <button data-tab="ledger" class="tab-btn px-3 py-1.5 rounded-sm text-xs font-medium whitespace-nowrap transition-colors">Ledger</button>
         <button data-tab="vehicles" class="tab-btn px-3 py-1.5 rounded-sm text-xs font-medium whitespace-nowrap transition-colors">Vehicles</button>
         <button data-tab="deals" class="tab-btn px-3 py-1.5 rounded-sm text-xs font-medium whitespace-nowrap transition-colors">Fuel Deals</button>
+        <button data-tab="community" class="tab-btn px-3 py-1.5 rounded-sm text-xs font-medium whitespace-nowrap transition-colors">Community</button>
+        <button data-tab="gear" class="tab-btn px-3 py-1.5 rounded-sm text-xs font-medium whitespace-nowrap transition-colors">Gear</button>
       </div>
 
       <div id="rangeFilterWrap" class="flex items-center gap-2">
@@ -301,6 +303,10 @@
 
     <!-- ===================== TAB 1: OVERVIEW ===================== -->
     <section id="panel-overview" class="space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 border border-hairline bg-surface px-4 py-3">
+        <div><p class="text-xs font-semibold">Try the sample ride</p><p class="text-[11px] text-muted mt-0.5">Explore calculations without entering your own refills.</p></div>
+        <div class="flex items-center gap-2"><button type="button" onclick="loadSampleRide()" class="btn-accent px-3 py-2 text-xs font-medium">Load demo</button><button type="button" onclick="clearSampleRide()" class="px-3 py-2 border border-hairline text-xs font-medium text-muted">Clear demo</button></div>
+      </div>
       <div id="overviewEmptyVehicles" class="hidden bg-surface border border-hairline rounded-md px-6 py-12 text-center">
         <svg class="w-7 h-7 mx-auto text-muted mb-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="5.5" cy="17.5" r="3.5" />
@@ -509,6 +515,24 @@
       </div>
     </section>
 
+    <section id="panel-community" class="hidden space-y-5">
+      <div class="coming-soon-card px-8 py-16 sm:py-20 text-center">
+        <span class="paper-kicker">Find your people</span>
+        <p class="mt-3 text-[10px] uppercase tracking-[.22em] text-muted font-semibold">Tankline / Community</p>
+        <h2 class="mt-3 text-2xl sm:text-3xl font-semibold tracking-tight">Good rides are better shared.</h2>
+        <p class="mt-3 text-sm leading-7 text-muted max-w-md mx-auto">Discover weekend rides, create a route, invite riders and meet people who love the road as much as you do.</p>
+        <div class="mt-7 inline-flex items-center gap-2 border border-hairline bg-paper px-4 py-2 text-xs font-medium text-muted">Coming soon</div>
+      </div>
+    </section>
+    <section id="panel-gear" class="hidden space-y-5">
+      <div class="coming-soon-card px-8 py-16 sm:py-20 text-center">
+        <span class="paper-kicker">Ride prepared</span>
+        <p class="mt-3 text-[10px] uppercase tracking-[.22em] text-muted font-semibold">Tankline / Gear</p>
+        <h2 class="mt-3 text-2xl sm:text-3xl font-semibold tracking-tight">The right kit makes every ride better.</h2>
+        <p class="mt-3 text-sm leading-7 text-muted max-w-md mx-auto">A curated place for helmets, riding jackets, gloves, boots, luggage and useful motorcycle accessories.</p>
+        <div class="mt-7 inline-flex items-center gap-2 border border-hairline bg-paper px-4 py-2 text-xs font-medium text-muted">Coming soon</div>
+      </div>
+    </section>
   </main>
 
   <!-- Subtle Footer -->
@@ -1221,36 +1245,33 @@
 
     window.loadSampleRide = function () {
       const sampleVehId = 'veh-sample-hunter350';
-      const existingIdx = state.vehicles.findIndex((v) => v.id === sampleVehId);
-      const sampleVehicle = {
-        id: sampleVehId,
-        name: 'Royal Enfield Hunter 350',
-        reg: 'GJ-01-TL-3500',
-        tankCapacity: 13.0,
-      };
-
-      if (existingIdx !== -1) {
-        state.vehicles[existingIdx] = sampleVehicle;
-      } else {
-        state.vehicles.unshift(sampleVehicle);
-      }
-
-      state.logs = state.logs.filter((l) => l.vehicleId !== sampleVehId);
+      state.vehicles = state.vehicles.filter((v) => v.id !== sampleVehId);
+      state.vehicles.unshift({ id: sampleVehId, name: 'Royal Enfield Hunter 350 · Demo', reg: 'DEMO ONLY', tankCapacity: 13, catalogId: 'royal-enfield-hunter-350', isDemo: true });
+      state.logs = state.logs.filter((l) => !String(l.id).startsWith('log-sample-'));
       state.logs.push(
-        { id: 'log-sample-1', vehicleId: sampleVehId, date: '2026-10-01', odo: 1200, liters: 8.0, pricePerLiter: 104.5, totalCost: 836.0, note: 'Initial full-tank baseline' },
-        { id: 'log-sample-2', vehicleId: sampleVehId, date: '2026-10-11', odo: 1515, liters: 9.0, pricePerLiter: 104.5, totalCost: 940.5, note: 'IOCL SG Highway (315 km / 9.0 L)' },
-        { id: 'log-sample-3', vehicleId: sampleVehId, date: '2026-10-21', odo: 1844, liters: 8.8, pricePerLiter: 105.0, totalCost: 924.0, note: 'BPCL Ring Road (329 km / 8.8 L)' }
+        { id: 'log-sample-1', vehicleId: sampleVehId, date: '2026-10-01', odo: 1200, liters: 8, pricePerLiter: 104.5, totalCost: 836, note: 'Demo baseline · not a real transaction' },
+        { id: 'log-sample-2', vehicleId: sampleVehId, date: '2026-10-11', odo: 1515, liters: 9, pricePerLiter: 104.5, totalCost: 940.5, note: 'Demo refill · 315 km / 9.0 L' },
+        { id: 'log-sample-3', vehicleId: sampleVehId, date: '2026-10-21', odo: 1844, liters: 8.8, pricePerLiter: 105, totalCost: 924, note: 'Demo refill · 329 km / 8.8 L' }
       );
-
-      state.activeVehicleId = sampleVehId;
-      state.dateRange = 'all';
+      state.activeVehicleId = sampleVehId; state.dateRange = 'all';
       document.getElementById('dateRangeSelect').value = 'all';
       document.getElementById('customRangeBar').classList.add('hidden');
-      saveState();
-      renderAll();
-      showToast('Loaded 3-fill Royal Enfield Hunter 350 sample');
+      saveState(); renderAll(); showToast('Demo ride loaded. Your own records are untouched.');
     };
 
+    window.clearSampleRide = async function () {
+      const sampleId = 'veh-sample-hunter350';
+      const logIds = state.logs.filter((l) => String(l.id).startsWith('log-sample-')).map((l) => l.id);
+      state.logs = state.logs.filter((l) => !String(l.id).startsWith('log-sample-'));
+      state.vehicles = state.vehicles.filter((v) => v.id !== sampleId);
+      if (state.activeVehicleId === sampleId) state.activeVehicleId = state.vehicles[0]?.id || null;
+      saveState(); renderAll();
+      if (currentUser && cloudReady) {
+        try { await Promise.all(logIds.map((id) => deleteCloudLog(id))); await deleteCloudVehicle(sampleId); }
+        catch (error) { console.error(error); showToast('Demo cleared locally; cloud cleanup needs another try.'); return; }
+      }
+      showToast('Demo data cleared. Your own records remain.');
+    };
     function renderAll() {
       renderHeaderVehicle();
       const filteredLogs = getFilteredLogs();
@@ -1569,10 +1590,10 @@
 
     function switchTab(tab) {
       state.activeTab = tab;
-      ['overview', 'ledger', 'vehicles', 'deals'].forEach((t) => {
+      ['overview', 'ledger', 'vehicles', 'deals', 'community', 'gear'].forEach((t) => {
         document.getElementById(`panel-${t}`).classList.toggle('hidden', t !== tab);
       });
-      const hideDateFilter = tab === 'vehicles' || tab === 'deals';
+      const hideDateFilter = ['vehicles', 'deals', 'community', 'gear'].includes(tab);
       document.getElementById('rangeFilterWrap').classList.toggle('hidden', hideDateFilter);
       document.getElementById('customRangeBar').classList.toggle('hidden', hideDateFilter || state.dateRange !== 'custom');
 
