@@ -1001,6 +1001,13 @@
         return;
       }
       supabaseClient = window.supabase.createClient(config.url, config.publishableKey);
+      try {
+        const catalogResult = await supabaseClient.from('vehicle_catalog').select('*').eq('active', true).order('make').order('model');
+        if (!catalogResult.error && catalogResult.data?.length) {
+          VEHICLE_CATALOG.splice(0, VEHICLE_CATALOG.length, ...catalogResult.data.map((item) => ({ id:item.id, displayName:item.display_name, tankCapacity:Number(item.tank_capacity_l)||null, imageUrl:item.image_url, imageSource:item.image_source_url, imageCredit:item.image_credit+' · '+item.image_license })));
+          populateVehicleCatalogOptions();
+        }
+      } catch (catalogError) { console.warn('Using built-in vehicle catalogue:', catalogError); }
       document.getElementById('authBtn').addEventListener('click', async () => {
         try {
           const { error } = await supabaseClient.auth.signInWithOAuth({
@@ -1256,7 +1263,7 @@
     window.loadSampleRide = function () {
       const sampleVehId = 'veh-sample-hunter350';
       state.vehicles = state.vehicles.filter((v) => v.id !== sampleVehId);
-      state.vehicles.unshift({ id: sampleVehId, name: 'Royal Enfield Hunter 350 · Demo', reg: 'DEMO ONLY', tankCapacity: 13, catalogId: 'royal-enfield-hunter-350', isDemo: true });
+      state.vehicles.unshift({ id: sampleVehId, name: 'Royal Enfield Hunter 350 · Demo', reg: 'DEMO ONLY', tankCapacity: 13, catalogId: 'royal-enfield-hunter-350', imageUrl: VEHICLE_CATALOG.find((x) => x.id === 'royal-enfield-hunter-350')?.imageUrl || null, isDemo: true });
       state.logs = state.logs.filter((l) => !String(l.id).startsWith('log-sample-'));
       state.logs.push(
         { id: 'log-sample-1', vehicleId: sampleVehId, date: '2026-10-01', odo: 1200, liters: 8, pricePerLiter: 104.5, totalCost: 836, note: 'Demo baseline · not a real transaction' },
@@ -1731,6 +1738,14 @@
       renderAll();
       showToast('Entry deleted');
     };
+
+    function populateVehicleCatalogOptions() {
+      const select = document.getElementById('vCatalog');
+      if (!select) return;
+      const current = select.value;
+      select.innerHTML = '<option value="">Choose a motorcycle…</option>' + VEHICLE_CATALOG.map((item) => '<option value="' + item.id + '">' + escapeHtml(item.displayName) + '</option>').join('') + '<option value="custom">My bike is not listed</option>';
+      if (current) select.value = current;
+    }
 
     function updateVehicleCatalogPreview(id) {
       const item = VEHICLE_CATALOG.find((x) => x.id === id);
