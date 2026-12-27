@@ -34,6 +34,10 @@
     };
   </script>
 
+  <!-- Supabase browser client -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+
   <!-- Chart.js -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 
@@ -161,6 +165,10 @@
           </select>
         </div>
 
+        <div class="flex items-center gap-2">
+          <span id="authUser" class="hidden max-w-[110px] truncate text-[10px] text-muted"></span>
+          <button id="authBtn" type="button" class="px-2.5 py-1.5 rounded border border-hairline bg-surface text-[11px] font-medium text-ink hover:border-ink/40 transition-colors">Sign in with Google</button>
+        </div>
         <button id="openRefillBtn" type="button" class="btn-accent inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-medium tracking-tight transition-colors">
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
             <path d="M12 5v14M5 12h14" />
@@ -382,7 +390,7 @@
 
       <div class="pt-4 border-t border-hairline flex flex-wrap items-center justify-between gap-3">
         <p class="text-[11px] text-muted">
-          Data is stored locally in <span class="num">localStorage</span>. Nothing leaves your device.
+          Your bikes and fuel logs are saved to your account when signed in; otherwise they stay in this browser.
         </p>
         <div class="flex items-center gap-3 shrink-0">
           <button type="button" onclick="loadSampleRide()" class="text-[11px] font-medium text-accent hover:underline">
@@ -637,6 +645,11 @@
 
     const VALID_THEMES = ['paper', 'charcoal', 'tarmac', 'sage'];
 
+    let supabaseClient = null;
+    let currentUser = null;
+    let cloudReady = false;
+    let cloudSaveQueue = Promise.resolve();
+
     const VOUCHER_CATALOG = [
       { id: 'iocl-250', brand: 'IOCL', brandName: 'IndianOil', program: 'IOCPay POS Voucher', faceValue: 250, discountPct: 2.0 },
       { id: 'iocl-500', brand: 'IOCL', brandName: 'IndianOil', program: 'IOCPay POS Voucher', faceValue: 500, discountPct: 3.0 },
@@ -703,6 +716,206 @@
           activeVehicleId: state.activeVehicleId,
         })
       );
+
+      if (currentUser && cloudReady) {
+        cloudSaveQueue = cloudSaveQueue.then(saveCloudState).catch((error) => {
+          console.error('Tankline cloud save failed:', error);
+          showToast('Cloud save failed. Please try again.');
+        });
+      }
+    }
+
+    function throwIfSupabaseError(result) {
+      if (result.error) throw result.error;
+      return result.data;
+    }
+
+    async function saveCloudState() {
+      if (!currentUser || !cloudReady) return;
+      if (state.vehicles.length) {
+        const rows = state.vehicles.map((v) => ({
+          id: v.id,
+          user_id: currentUser.id,
+          name: v.name,
+          registration_no: v.reg || null,
+          tank_capacity: v.tankCapacity ?? null,
+        }));
+        throwIfSupabaseError(await supabaseClient.from('vehicles').upsert(rows, { onConflict: 'id' }));
+      }
+      if (state.logs.length) {
+        const rows = state.logs.map((l) => ({
+          id: l.id,
+          user_id: currentUser.id,
+          vehicle_id: l.vehicleId,
+          refill_date: l.date,
+          odometer_km: l.odo,
+          litres: l.liters,
+          price_per_litre: l.pricePerLiter,
+          total_paid: l.totalCost,
+          note: l.note || null,
+        }));
+        throwIfSupabaseError(await supabaseClient.from('fuel_logs').upsert(rows, { onConflict: 'id' }));
+      }
+    }
+
+    async function migrateLocalDataIfNeeded(remoteVehicles, remoteLogs) {
+      if (remoteVehicles.length || remoteLogs.length) return;
+      let local = null;
+      try { local = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); } catch (e) {}
+      if (!local || !Array.isArray(local.vehicles) || !local.vehicles.length) return;
+
+      const idMap = new Map();
+      const vehicleRows = local.vehicles.map((v) => {
+        const id = crypto.randomUUID();
+        idMap.set(v.id, id);
+        return {
+          id,
+          user_id: currentUser.id,
+          name: v.name,
+          registration_no: v.reg || null,
+          tank_capacity: v.tankCapacity ?? null,
+        };
+      });
+      throwIfSupabaseError(await supabaseClient.from('vehicles').insert(vehicleRows));
+
+      const logRows = (Array.isArray(local.logs) ? local.logs : [])
+        .filter((l) => idMap.has(l.vehicleId))
+        .map((l) => ({
+          id: crypto.randomUUID(),
+          user_id: currentUser.id,
+          vehicle_id: idMap.get(l.vehicleId),
+          refill_date: l.date,
+          odometer_km: l.odo,
+          litres: l.liters,
+          price_per_litre: l.pricePerLiter,
+          total_paid: l.totalCost,
+          note: l.note || null,
+        }));
+      if (logRows.length) throwIfSupabaseError(await supabaseClient.from('fuel_logs').insert(logRows));
+    }
+
+    async function loadCloudState() {
+      const [vehiclesResult, logsResult] = await Promise.all([
+        supabaseClient.from('vehicles').select('*').order('created_at', { ascending: true }),
+        supabaseClient.from('fuel_logs').select('*').order('refill_date', { ascending: true }),
+      ]);
+      const remoteVehicles = throwIfSupabaseError(vehiclesResult) || [];
+      const remoteLogs = throwIfSupabaseError(logsResult) || [];
+
+      await migrateLocalDataIfNeeded(remoteVehicles, remoteLogs);
+      if (!remoteVehicles.length && !remoteLogs.length) {
+        const migratedVehicles = throwIfSupabaseError(await supabaseClient.from('vehicles').select('*').order('created_at', { ascending: true })) || [];
+        const migratedLogs = throwIfSupabaseError(await supabaseClient.from('fuel_logs').select('*').order('refill_date', { ascending: true })) || [];
+        remoteVehicles.splice(0, remoteVehicles.length, ...migratedVehicles);
+        remoteLogs.splice(0, remoteLogs.length, ...migratedLogs);
+      }
+
+      state.vehicles = remoteVehicles.map((v) => ({
+        id: v.id,
+        name: v.name,
+        reg: v.registration_no || '',
+        tankCapacity: v.tank_capacity === null ? null : Number(v.tank_capacity),
+      }));
+      state.logs = remoteLogs.map((l) => ({
+        id: l.id,
+        vehicleId: l.vehicle_id,
+        date: l.refill_date,
+        odo: Number(l.odometer_km),
+        liters: Number(l.litres),
+        pricePerLiter: Number(l.price_per_litre),
+        totalCost: Number(l.total_paid),
+        note: l.note || '',
+      }));
+      const validIds = new Set(state.vehicles.map((v) => v.id));
+      state.logs = state.logs.filter((l) => validIds.has(l.vehicleId));
+      state.activeVehicleId = validIds.has(state.activeVehicleId) ? state.activeVehicleId : (state.vehicles[0]?.id || null);
+      cloudReady = true;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ vehicles: state.vehicles, logs: state.logs, activeVehicleId: state.activeVehicleId }));
+      renderAll();
+    }
+
+    function updateAuthUI() {
+      const button = document.getElementById('authBtn');
+      const userLabel = document.getElementById('authUser');
+      if (!button || !userLabel) return;
+      button.textContent = currentUser ? 'Sign out' : 'Sign in with Google';
+      userLabel.textContent = currentUser?.email || '';
+      userLabel.classList.toggle('hidden', !currentUser);
+    }
+
+    async function initSupabaseAuth() {
+      const config = window.TANKLINE_SUPABASE_CONFIG || {};
+      if (!window.supabase || !config.url || !config.publishableKey || config.publishableKey.includes('PASTE_')) {
+        const button = document.getElementById('authBtn');
+        button.disabled = true;
+        button.title = 'Add your Supabase publishable key in supabase-config.js';
+        return;
+      }
+      supabaseClient = window.supabase.createClient(config.url, config.publishableKey);
+      document.getElementById('authBtn').addEventListener('click', async () => {
+        try {
+          if (currentUser) {
+            await supabaseClient.auth.signOut();
+            currentUser = null;
+            cloudReady = false;
+            state.vehicles = [];
+            state.logs = [];
+            state.activeVehicleId = null;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({ vehicles: [], logs: [], activeVehicleId: null }));
+            updateAuthUI();
+            renderAll();
+            showToast('Signed out');
+          } else {
+            const { error } = await supabaseClient.auth.signInWithOAuth({
+              provider: 'google',
+              options: { redirectTo: window.location.origin },
+            });
+            if (error) throw error;
+          }
+        } catch (error) {
+          console.error('Tankline authentication error:', error);
+          showToast(error.message || 'Sign-in failed');
+        }
+      });
+
+      supabaseClient.auth.onAuthStateChange(async (_event, session) => {
+        currentUser = session?.user || null;
+        cloudReady = false;
+        updateAuthUI();
+        if (currentUser) {
+          try {
+            await loadCloudState();
+            showToast('Your Tankline account is synced');
+          } catch (error) {
+            console.error('Tankline cloud load failed:', error);
+            showToast('Could not load cloud data. Check table access and RLS policies.');
+          }
+        }
+      });
+
+      const { data, error } = await supabaseClient.auth.getSession();
+      if (error) throw error;
+      if (data.session?.user) {
+        currentUser = data.session.user;
+        updateAuthUI();
+        await loadCloudState();
+      }
+    }
+
+    async function deleteCloudLog(id) {
+      if (!currentUser || !cloudReady) return;
+      throwIfSupabaseError(await supabaseClient.from('fuel_logs').delete().eq('id', id).eq('user_id', currentUser.id));
+    }
+
+    async function deleteCloudVehicle(id) {
+      if (!currentUser || !cloudReady) return;
+      throwIfSupabaseError(await supabaseClient.from('vehicles').delete().eq('id', id).eq('user_id', currentUser.id));
+    }
+
+    async function clearCloudData() {
+      if (!currentUser || !cloudReady) return;
+      throwIfSupabaseError(await supabaseClient.from('fuel_logs').delete().eq('user_id', currentUser.id));
+      throwIfSupabaseError(await supabaseClient.from('vehicles').delete().eq('user_id', currentUser.id));
     }
 
     function savePartnerLinks() {
@@ -1352,6 +1565,7 @@
 
     window.deleteLog = function (id) {
       state.logs = state.logs.filter((l) => l.id !== id);
+      deleteCloudLog(id).catch((error) => { console.error(error); showToast('Could not delete cloud entry'); });
       saveState();
       renderAll();
       showToast('Entry deleted');
@@ -1389,6 +1603,7 @@
       if (!v) return;
       state.vehicles = state.vehicles.filter((x) => x.id !== id);
       state.logs = state.logs.filter((l) => l.vehicleId !== id);
+      deleteCloudVehicle(id).catch((error) => { console.error(error); showToast('Could not delete cloud bike'); });
       if (state.activeVehicleId === id) state.activeVehicleId = state.vehicles[0]?.id ?? null;
       saveState();
       renderAll();
@@ -1403,6 +1618,7 @@
       state.vehicles = [];
       state.logs = [];
       state.activeVehicleId = null;
+      clearCloudData().catch((error) => { console.error(error); showToast('Could not clear cloud data'); });
       saveState();
       renderAll();
       showToast('All data cleared');
@@ -1455,6 +1671,10 @@
       loadState();
       switchTab('overview');
       renderAll();
+      initSupabaseAuth().catch((error) => {
+        console.error('Tankline Supabase initialization failed:', error);
+        showToast('Could not connect to Supabase');
+      });
 
       document.getElementById('themeSelect').addEventListener('change', (e) => applyTheme(e.target.value));
       document.getElementById('openRefillBtn').addEventListener('click', openRefillModal);
@@ -1512,7 +1732,7 @@
         e.preventDefault();
         const editId = document.getElementById('editLogId').value;
         const payload = {
-          id: editId || 'log-' + Date.now(),
+          id: editId || crypto.randomUUID(),
           vehicleId: document.getElementById('fVehicle').value,
           date: document.getElementById('fDate').value,
           odo: parseFloat(document.getElementById('fOdo').value),
@@ -1542,7 +1762,7 @@
         const editId = document.getElementById('editVehicleId').value;
         const tankRaw = document.getElementById('vTank').value;
         const payload = {
-          id: editId || 'veh-' + Date.now(),
+          id: editId || crypto.randomUUID(),
           name: document.getElementById('vName').value.trim(),
           reg: document.getElementById('vReg').value.trim().toUpperCase(),
           tankCapacity: tankRaw ? parseFloat(tankRaw) : null,
