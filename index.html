@@ -165,9 +165,20 @@
           </select>
         </div>
 
-        <div class="flex items-center gap-2">
-          <span id="authUser" class="hidden max-w-[110px] truncate text-[10px] text-muted"></span>
+        <div class="relative flex items-center">
           <button id="authBtn" type="button" class="px-2.5 py-1.5 rounded border border-hairline bg-surface text-[11px] font-medium text-ink hover:border-ink/40 transition-colors">Sign in with Google</button>
+          <button id="accountMenuBtn" type="button" class="hidden h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-hairline bg-surface text-xs font-semibold text-ink hover:border-ink/50 focus:outline-none focus:ring-2 focus:ring-accent/40" aria-label="Open account menu" aria-haspopup="true" aria-expanded="false">
+            <img id="accountAvatar" class="hidden h-full w-full object-cover" alt="" referrerpolicy="no-referrer" />
+            <span id="accountInitials">U</span>
+          </button>
+          <div id="accountMenu" class="hidden absolute right-0 top-full mt-2 z-50 w-64 rounded-md border border-hairline bg-surface p-2 shadow-xl">
+            <div class="border-b border-hairline px-3 py-2.5">
+              <p id="accountName" class="truncate text-xs font-semibold text-ink">Your account</p>
+              <p id="accountEmail" class="mt-0.5 truncate text-[11px] text-muted"></p>
+            </div>
+            <a href="https://myaccount.google.com/" target="_blank" rel="noopener noreferrer" class="mt-1 block rounded px-3 py-2 text-xs text-ink hover:bg-paper">Manage Google Account ↗</a>
+            <button id="accountSignOutBtn" type="button" class="mt-1 w-full rounded px-3 py-2 text-left text-xs font-medium text-red-600 hover:bg-paper">Sign out</button>
+          </div>
         </div>
         <button id="openRefillBtn" type="button" class="btn-accent inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-medium tracking-tight transition-colors">
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
@@ -835,12 +846,52 @@
     }
 
     function updateAuthUI() {
-      const button = document.getElementById('authBtn');
-      const userLabel = document.getElementById('authUser');
-      if (!button || !userLabel) return;
-      button.textContent = currentUser ? 'Sign out' : 'Sign in with Google';
-      userLabel.textContent = currentUser?.email || '';
-      userLabel.classList.toggle('hidden', !currentUser);
+      const signInButton = document.getElementById('authBtn');
+      const menuButton = document.getElementById('accountMenuBtn');
+      const avatar = document.getElementById('accountAvatar');
+      const initials = document.getElementById('accountInitials');
+      const name = currentUser?.user_metadata?.full_name || currentUser?.user_metadata?.name || currentUser?.email?.split('@')[0] || 'Your account';
+      const email = currentUser?.email || '';
+      const photo = currentUser?.user_metadata?.avatar_url || currentUser?.user_metadata?.picture || '';
+
+      if (!signInButton || !menuButton) return;
+      signInButton.classList.toggle('hidden', Boolean(currentUser));
+      menuButton.classList.toggle('hidden', !currentUser);
+      menuButton.classList.toggle('flex', Boolean(currentUser));
+
+      document.getElementById('accountName').textContent = name;
+      document.getElementById('accountEmail').textContent = email;
+      initials.textContent = name.trim().split(/\\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase() || 'U';
+
+      if (photo) {
+        avatar.src = photo;
+        avatar.classList.remove('hidden');
+        initials.classList.add('hidden');
+        avatar.onerror = () => {
+          avatar.classList.add('hidden');
+          initials.classList.remove('hidden');
+        };
+      } else {
+        avatar.removeAttribute('src');
+        avatar.classList.add('hidden');
+        initials.classList.remove('hidden');
+      }
+      if (!currentUser) closeAccountMenu();
+    }
+
+    function closeAccountMenu() {
+      const menu = document.getElementById('accountMenu');
+      const button = document.getElementById('accountMenuBtn');
+      if (menu) menu.classList.add('hidden');
+      if (button) button.setAttribute('aria-expanded', 'false');
+    }
+
+    function toggleAccountMenu() {
+      const menu = document.getElementById('accountMenu');
+      const button = document.getElementById('accountMenuBtn');
+      const willOpen = menu.classList.contains('hidden');
+      menu.classList.toggle('hidden', !willOpen);
+      button.setAttribute('aria-expanded', String(willOpen));
     }
 
     async function initSupabaseAuth() {
@@ -854,28 +905,37 @@
       supabaseClient = window.supabase.createClient(config.url, config.publishableKey);
       document.getElementById('authBtn').addEventListener('click', async () => {
         try {
-          if (currentUser) {
-            await supabaseClient.auth.signOut();
-            currentUser = null;
-            cloudReady = false;
-            state.vehicles = [];
-            state.logs = [];
-            state.activeVehicleId = null;
-            localStorage.setItem(STORAGE_KEY, JSON.stringify({ vehicles: [], logs: [], activeVehicleId: null }));
-            updateAuthUI();
-            renderAll();
-            showToast('Signed out');
-          } else {
-            const { error } = await supabaseClient.auth.signInWithOAuth({
-              provider: 'google',
-              options: { redirectTo: window.location.origin },
-            });
-            if (error) throw error;
-          }
+          const { error } = await supabaseClient.auth.signInWithOAuth({
+            provider: 'google',
+            options: { redirectTo: window.location.origin },
+          });
+          if (error) throw error;
         } catch (error) {
           console.error('Tankline authentication error:', error);
           showToast(error.message || 'Sign-in failed');
         }
+      });
+
+      document.getElementById('accountMenuBtn').addEventListener('click', toggleAccountMenu);
+      document.getElementById('accountSignOutBtn').addEventListener('click', async () => {
+        try {
+          const { error } = await supabaseClient.auth.signOut();
+          if (error) throw error;
+          closeAccountMenu();
+          showToast('Signed out');
+        } catch (error) {
+          console.error('Tankline sign-out error:', error);
+          showToast(error.message || 'Could not sign out');
+        }
+      });
+
+      document.addEventListener('click', (event) => {
+        const menu = document.getElementById('accountMenu');
+        const button = document.getElementById('accountMenuBtn');
+        if (menu && button && !menu.contains(event.target) && !button.contains(event.target)) closeAccountMenu();
+      });
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') closeAccountMenu();
       });
 
       supabaseClient.auth.onAuthStateChange(async (_event, session) => {
@@ -890,6 +950,12 @@
             console.error('Tankline cloud load failed:', error);
             showToast('Could not load cloud data. Check table access and RLS policies.');
           }
+        } else {
+          state.vehicles = [];
+          state.logs = [];
+          state.activeVehicleId = null;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ vehicles: [], logs: [], activeVehicleId: null }));
+          renderAll();
         }
       });
 
