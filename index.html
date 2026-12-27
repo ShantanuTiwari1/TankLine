@@ -622,7 +622,10 @@
       <form id="vehicleForm" class="p-5 space-y-4">
         <input type="hidden" id="editVehicleId" />
         <div>
-          <label for="vName" class="block text-[11px] font-medium text-muted mb-1">Bike / Model Name</label>
+          <label for="vCatalog" class="block text-[11px] font-medium text-muted mb-1">Choose a model</label>
+          <select id="vCatalog" class="field w-full px-2.5 py-2 rounded border border-hairline bg-paper text-sm"><option value="">Choose a motorcycle…</option><option value="royal-enfield-hunter-350">Royal Enfield Hunter 350</option><option value="custom">My bike is not listed</option></select>
+          <div id="vCatalogPreview" class="hidden mt-3 border border-hairline bg-paper overflow-hidden"><img id="vCatalogImage" alt="Selected motorcycle" class="w-full h-36 object-cover" /><p id="vCatalogCredit" class="px-2.5 py-1.5 text-[10px] text-muted"></p></div>
+          <label for="vName" class="block text-[11px] font-medium text-muted mb-1 mt-3">Bike / Model Name</label>
           <input id="vName" type="text" required placeholder="e.g. Royal Enfield Hunter 350" class="field w-full px-2.5 py-2 rounded border border-hairline bg-paper text-sm" />
         </div>
         <div class="grid grid-cols-2 gap-3">
@@ -732,6 +735,7 @@
     const PARTNER_LINKS_KEY = 'tankline_partner_links_v1';
 
     const VALID_THEMES = ['paper', 'charcoal', 'tarmac', 'sage'];
+    const VEHICLE_CATALOG = [{ id:'royal-enfield-hunter-350', displayName:'Royal Enfield Hunter 350', tankCapacity:13, imageUrl:'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Hunter_350_side_view_India_Model.png/960px-Hunter_350_side_view_India_Model.png', imageSource:'https://commons.wikimedia.org/wiki/File:Hunter_350_side_view_India_Model.png', imageCredit:'Pintu dasaundhi / Wikimedia Commons · CC BY-SA 4.0' }];
 
     let supabaseClient = null;
     let currentUser = null;
@@ -827,6 +831,8 @@
           name: v.name,
           registration_no: v.reg || null,
           tank_capacity: v.tankCapacity ?? null,
+          catalog_id: v.catalogId || null,
+          image_url: v.imageUrl || null,
         }));
         throwIfSupabaseError(await supabaseClient.from('vehicles').upsert(rows, { onConflict: 'id' }));
       }
@@ -862,6 +868,8 @@
           name: v.name,
           registration_no: v.reg || null,
           tank_capacity: v.tankCapacity ?? null,
+          catalog_id: v.catalogId || null,
+          image_url: v.imageUrl || null,
         };
       });
       throwIfSupabaseError(await supabaseClient.from('vehicles').insert(vehicleRows));
@@ -903,6 +911,8 @@
         name: v.name,
         reg: v.registration_no || '',
         tankCapacity: v.tank_capacity === null ? null : Number(v.tank_capacity),
+        catalogId: v.catalog_id || null,
+        imageUrl: v.image_url || null,
       }));
       state.logs = remoteLogs.map((l) => ({
         id: l.id,
@@ -1722,9 +1732,23 @@
       showToast('Entry deleted');
     };
 
+    function updateVehicleCatalogPreview(id) {
+      const item = VEHICLE_CATALOG.find((x) => x.id === id);
+      const preview = document.getElementById('vCatalogPreview');
+      if (!preview) return;
+      if (!item) { preview.classList.add('hidden'); return; }
+      document.getElementById('vCatalogImage').src = item.imageUrl;
+      document.getElementById('vCatalogCredit').innerHTML = '<a href="' + item.imageSource + '" target="_blank" rel="noopener noreferrer" class="underline">Photo credit: ' + item.imageCredit + '</a>';
+      preview.classList.remove('hidden');
+      document.getElementById('vName').value = item.displayName;
+      if (!document.getElementById('vTank').value) document.getElementById('vTank').value = item.tankCapacity;
+    }
+
     window.openVehicleModal = function () {
       document.getElementById('vehicleForm').reset();
       document.getElementById('editVehicleId').value = '';
+      document.getElementById('vCatalog').value = '';
+      updateVehicleCatalogPreview('');
       document.getElementById('vehicleModalTitle').textContent = 'Add Bike';
       document.getElementById('vehicleModal').classList.remove('hidden');
     };
@@ -1735,6 +1759,8 @@
       document.getElementById('editVehicleId').value = v.id;
       document.getElementById('vehicleModalTitle').textContent = 'Edit Bike';
       document.getElementById('vName').value = v.name;
+      document.getElementById('vCatalog').value = v.catalogId || 'custom';
+      updateVehicleCatalogPreview(v.catalogId);
       document.getElementById('vReg').value = v.reg;
       document.getElementById('vTank').value = v.tankCapacity ?? '';
       document.getElementById('vehicleModal').classList.remove('hidden');
@@ -1828,6 +1854,7 @@
       });
 
       document.getElementById('themeSelect').addEventListener('change', (e) => applyTheme(e.target.value));
+      document.getElementById('vCatalog').addEventListener('change', (e) => { if (e.target.value === 'custom') { document.getElementById('vName').value = ''; document.getElementById('vTank').value = ''; updateVehicleCatalogPreview(''); } else updateVehicleCatalogPreview(e.target.value); });
       document.getElementById('openRefillBtn').addEventListener('click', openRefillModal);
 
       document.querySelectorAll('.tab-btn').forEach((btn) => {
@@ -1915,8 +1942,10 @@
         const payload = {
           id: editId || crypto.randomUUID(),
           name: document.getElementById('vName').value.trim(),
+          catalogId: document.getElementById('vCatalog').value && document.getElementById('vCatalog').value !== 'custom' ? document.getElementById('vCatalog').value : null,
+          imageUrl: VEHICLE_CATALOG.find((x) => x.id === document.getElementById('vCatalog').value)?.imageUrl || null,
           reg: document.getElementById('vReg').value.trim().toUpperCase(),
-          tankCapacity: tankRaw ? parseFloat(tankRaw) : null,
+          tankCapacity: tankRaw ? parseFloat(tankRaw) : (VEHICLE_CATALOG.find((x) => x.id === document.getElementById('vCatalog').value)?.tankCapacity || null),
         };
 
         if (editId) {
