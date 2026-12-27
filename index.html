@@ -167,9 +167,12 @@
 
         <div class="relative flex items-center">
           <button id="authBtn" type="button" class="px-2.5 py-1.5 rounded border border-hairline bg-surface text-[11px] font-medium text-ink hover:border-ink/40 transition-colors">Sign in with Google</button>
-          <button id="accountMenuBtn" type="button" class="hidden h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-hairline bg-surface text-xs font-semibold text-ink hover:border-ink/50 focus:outline-none focus:ring-2 focus:ring-accent/40" aria-label="Open account menu" aria-haspopup="true" aria-expanded="false">
-            <img id="accountAvatar" class="hidden h-full w-full object-cover" alt="" referrerpolicy="no-referrer" />
-            <span id="accountInitials">U</span>
+          <button id="accountMenuBtn" type="button" style="display:none" class="h-9 items-center gap-2 rounded border border-hairline bg-surface px-2.5 text-xs font-medium text-ink hover:border-ink/50 focus:outline-none focus:ring-2 focus:ring-accent/40" aria-label="Open account menu" aria-haspopup="true" aria-expanded="false">
+            <span class="flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-full bg-paper text-[10px] font-semibold">
+              <img id="accountAvatar" class="hidden h-full w-full object-cover" alt="" referrerpolicy="no-referrer" />
+              <span id="accountInitials">U</span>
+            </span>
+            <span>Account</span>
           </button>
           <div id="accountMenu" class="hidden absolute right-0 top-full mt-2 z-50 w-64 rounded-md border border-hairline bg-surface p-2 shadow-xl">
             <div class="border-b border-hairline px-3 py-2.5">
@@ -855,9 +858,10 @@
       const photo = currentUser?.user_metadata?.avatar_url || currentUser?.user_metadata?.picture || '';
 
       if (!signInButton || !menuButton) return;
-      signInButton.classList.toggle('hidden', Boolean(currentUser));
-      menuButton.classList.toggle('hidden', !currentUser);
-      menuButton.classList.toggle('flex', Boolean(currentUser));
+      // Use explicit display styles so the account control remains visible
+      // even if utility CSS class ordering changes in the production bundle.
+      signInButton.style.display = currentUser ? 'none' : 'inline-flex';
+      menuButton.style.display = currentUser ? 'inline-flex' : 'none';
 
       document.getElementById('accountName').textContent = name;
       document.getElementById('accountEmail').textContent = email;
