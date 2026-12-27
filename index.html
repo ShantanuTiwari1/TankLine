@@ -1284,7 +1284,7 @@
       if (state.activeVehicleId === sampleId) state.activeVehicleId = state.vehicles[0]?.id || null;
       saveState(); renderAll();
       if (currentUser && cloudReady) {
-        try { await Promise.all(logIds.map((id) => deleteCloudLog(id))); await deleteCloudVehicle(sampleId); }
+        try { await cloudSaveQueue; await Promise.all(logIds.map((id) => deleteCloudLog(id))); await deleteCloudVehicle(sampleId); }
         catch (error) { console.error(error); showToast('Demo cleared locally; cloud cleanup needs another try.'); return; }
       }
       showToast('Demo data cleared. Your own records remain.');
@@ -1508,13 +1508,16 @@
           const count = state.logs.filter((l) => l.vehicleId === v.id).length;
           return `
             <div class="px-4 py-3.5 flex items-center justify-between gap-3">
-              <div class="min-w-0">
+              <div class="flex items-center gap-3 min-w-0">
+                ${v.imageUrl ? '<img src="' + escapeHtml(v.imageUrl) + '" alt="' + escapeHtml(v.name) + '" class="w-20 h-14 object-cover border border-hairline bg-paper shrink-0" />' : ''}
+                <div class="min-w-0">
                 <div class="flex items-center gap-2">
                   <span class="text-sm font-medium truncate">${escapeHtml(v.name)}</span>
                   ${isActive ? `<span class="text-[10px] font-medium uppercase tracking-wider px-1.5 py-0.5 rounded border border-hairline text-accent">Active</span>` : ''}
                 </div>
                 <div class="text-[11px] text-muted mt-0.5 num">
                   ${escapeHtml(v.reg)}${v.tankCapacity ? ` · ${fmt(v.tankCapacity, 1)} L tank` : ''} · ${count} ${count === 1 ? 'log' : 'logs'}
+                </div>
                 </div>
               </div>
               <div class="flex items-center gap-2.5 shrink-0">
