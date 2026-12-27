@@ -20,6 +20,7 @@ alter table public.vehicle_catalog enable row level security;
 drop policy if exists "Vehicle catalogue is readable by everyone" on public.vehicle_catalog;
 create policy "Vehicle catalogue is readable by everyone"
   on public.vehicle_catalog for select using (active = true);
+grant select on public.vehicle_catalog to anon, authenticated;
 
 insert into public.vehicle_catalog
 (id, make, model, display_name, engine_cc, tank_capacity_l, image_url, image_source_url, image_credit, image_license)
