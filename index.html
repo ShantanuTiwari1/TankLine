@@ -348,7 +348,7 @@
               </div>
               <div class="my-3 border-t border-hairline"></div>
               <p class="text-[10px] font-semibold uppercase tracking-wider text-red-600">Danger zone</p>
-              <button type="button" onclick="clearAllFuelEntries()" class="mt-2 w-full border border-red-300 px-2 py-2 text-left text-xs font-medium text-red-700 hover:bg-red-50">Clear all fuel entries</button>
+              <button id="clearAllFuelEntriesBtn" type="button" onclick="clearAllFuelEntries()" class="mt-2 w-full border border-red-300 px-2 py-2 text-left text-xs font-medium text-red-700 hover:bg-red-50">Clear all fuel entries</button>
               <p class="mt-1 text-[10px] leading-4 text-muted">Deletes every refill record, including demo entries. Your bikes stay saved.</p>
             </div>
           </details>
@@ -1350,56 +1350,66 @@
       showToast('Demo data cleared. Your own records remain.');
     };
     window.clearAllFuelEntries = async function () {
-      if (!state.logs.length) { showToast('There are no fuel entries to clear'); return; }
+      const entriesBeforeClear = state.logs.length;
+      if (!entriesBeforeClear) { showToast('There are no fuel entries to clear'); return; }
       const confirmed = window.confirm('Delete ALL fuel entries for your account? This includes demo entries. Your saved bikes will remain. This cannot be undone.');
       if (!confirmed) return;
       if (currentUser && !cloudReady) { showToast('Please wait for account sync to finish before clearing entries'); return; }
 
-      // Reset the in-memory and local state first so every dashboard view recalculates from an empty ledger.
-      state.logs = [];
-      state.dateRange = 'all';
-      state.rangeStart = '';
-      state.rangeEnd = '';
-      const rangeSelect = document.getElementById('dateRangeSelect');
-      if (rangeSelect) rangeSelect.value = 'all';
-      document.getElementById('customRangeBar')?.classList.add('hidden');
-      const rangeStart = document.getElementById('rangeStart');
-      const rangeEnd = document.getElementById('rangeEnd');
-      if (rangeStart) rangeStart.value = '';
-      if (rangeEnd) rangeEnd.value = '';
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        vehicles: state.vehicles,
-        logs: [],
-        activeVehicleId: state.activeVehicleId,
-      }));
-      renderAll();
+      const button = document.getElementById('clearAllFuelEntriesBtn');
+      if (button) {
+        button.disabled = true;
+        button.textContent = 'Clearing…';
+        button.classList.add('opacity-60', 'cursor-wait');
+      }
 
       try {
-        // Drain earlier writes before deleting, then wait for the server-side delete to finish.
+        // Wait for any pending writes before deleting. Keep local data intact until
+        // Supabase confirms deletion, so a failed request cannot erase the browser copy.
         await cloudSaveQueue;
         if (currentUser && cloudReady) {
-          // Use a SECURITY DEFINER RPC scoped to auth.uid() to avoid client DELETE/RLS ambiguity.
           const rpcResult = await supabaseClient.rpc('clear_my_fuel_logs');
           const deletedCount = throwIfSupabaseError(rpcResult);
           if (typeof deletedCount !== 'number') throw new Error('The database did not confirm the number of deleted fuel entries.');
-          if (deletedCount === 0 && state.logs.length > 0) throw new Error('The database found no fuel rows for this signed-in account, but the app still has ' + state.logs.length + ' entries loaded. This needs account/data ownership investigation.');
+          if (deletedCount === 0 && entriesBeforeClear > 0) {
+            throw new Error('Supabase deleted zero records although ' + entriesBeforeClear + ' entries are loaded locally. Your local data has been preserved.');
+          }
           const verify = await supabaseClient.from('fuel_logs').select('id').eq('user_id', currentUser.id).limit(1);
           const remaining = throwIfSupabaseError(verify) || [];
-          if (remaining.length) throw new Error('Supabase still returns fuel entries after the clear operation.');
-          state.logs = [];
-          localStorage.setItem(STORAGE_KEY, JSON.stringify({
-            vehicles: state.vehicles,
-            logs: [],
-            activeVehicleId: state.activeVehicleId,
-          }));
-          renderAll();
-          showToast(deletedCount + ' fuel entr' + (deletedCount === 1 ? 'y' : 'ies') + ' cleared. Your bikes are still saved.');
-          return;
+          if (remaining.length) throw new Error('Supabase still returns fuel entries after the clear operation. Your local data has been preserved.');
         }
-        showToast('All local fuel entries cleared. Your bikes are still saved.');
+
+        // Commit the local reset only after cloud deletion succeeds (or when signed out).
+        state.logs = [];
+        state.dateRange = 'all';
+        state.rangeStart = '';
+        state.rangeEnd = '';
+        const rangeSelect = document.getElementById('dateRangeSelect');
+        if (rangeSelect) rangeSelect.value = 'all';
+        document.getElementById('customRangeBar')?.classList.add('hidden');
+        const rangeStart = document.getElementById('rangeStart');
+        const rangeEnd = document.getElementById('rangeEnd');
+        if (rangeStart) rangeStart.value = '';
+        if (rangeEnd) rangeEnd.value = '';
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          vehicles: state.vehicles,
+          logs: [],
+          activeVehicleId: state.activeVehicleId,
+        }));
+        renderAll();
+        showToast(currentUser && cloudReady
+          ? entriesBeforeClear + ' fuel entr' + (entriesBeforeClear === 1 ? 'y' : 'ies') + ' cleared. Your bikes are still saved.'
+          : 'All local fuel entries cleared. Your bikes are still saved.');
       } catch (error) {
         console.error('Tankline clear-all-entries failed:', error);
-        showToast('The dashboard was cleared locally, but cloud deletion needs attention. Refresh after checking your connection.');
+        const detail = [error.code, error.message, error.details, error.hint].filter(Boolean).join(' · ');
+        showToast('Could not clear fuel entries. Your local data was preserved. ' + (detail || 'Please try again.'));
+      } finally {
+        if (button) {
+          button.disabled = false;
+          button.textContent = 'Clear all fuel entries';
+          button.classList.remove('opacity-60', 'cursor-wait');
+        }
       }
     };
 
