@@ -1,6 +1,7 @@
 # Tankline — Project & Technical Handoff
 
 **Document status:** Living project record  
+**Last updated:** 29 December 2026  
 **Last documented:** 27 December 2026  
 **Repository:** [ShantanuTiwari1/TankLine](https://github.com/ShantanuTiwari1/TankLine) (private)  
 **Active working branch:** `feature/supabase-google-auth`  
@@ -617,3 +618,54 @@ Continue Tankline, a responsive browser-based motorcycle fuel mileage ledger. Pr
 ---
 
 **End of current handoff record.** Update this document whenever a provider dashboard, database schema, deployment setting, product decision or major feature changes.
+
+
+## 15. Production release and closed-beta status — 29 December 2026
+
+### Release state
+
+- The Google sign-in, Supabase cloud persistence, vehicle catalogue, demo-data isolation, and clear-all fixes were merged into `main` through PR #1.
+- PR #1 is merged and closed. Merge commit: `d331d82324251c54275211d85b9ea424494602cd`.
+- The merged production deployment passed its Vercel check.
+- Production URL currently in use: [https://tankline-six.vercel.app](https://tankline-six.vercel.app).
+- The owner manually tested the production build and confirmed that the core flows work.
+
+### Verified user-facing behaviours
+
+- Google sign-in and sign-out.
+- Real vehicles and fuel logs save to Supabase and persist after signing out and back in with the same Google account.
+- Demo ride loads and clears independently from real user records.
+- Demo records are browser-only and intentionally excluded from Supabase sync. Their readable demo IDs are not UUIDs, so they must never be sent to UUID-backed database columns.
+- Clear All uses the authenticated-user-scoped `clear_my_fuel_logs()` RPC, verifies deletion, and retains saved motorcycles.
+- Overview and Ledger refresh after successful clearing.
+- Multiple themes, including classic and current palettes.
+- Quick Add Fuel Entry from Overview.
+
+### Supabase database changes applied during release
+
+- `vehicles` has `catalog_id` and `image_url` columns and the `vehicle_catalog` table is available.
+- Authenticated users have owner-scoped SELECT, INSERT, UPDATE and DELETE policies on `vehicles` and `fuel_logs`.
+- `public.clear_my_fuel_logs()` is a SECURITY DEFINER function that requires `auth.uid()` and deletes only rows whose `user_id` matches the caller. EXECUTE is granted to authenticated users.
+- The SQL was applied in the project's Supabase SQL Editor during release testing. The matching migrations are retained under `supabase/migrations/`.
+
+### Closed-beta recommendation
+
+Start with a small group (approximately 5–10 riders) before spending on advertising or purchasing a custom domain. Ask testers to use their own bike and real refill workflow, and collect structured feedback after they have used it for a few days.
+
+Suggested beta checks:
+1. Open the production URL on Android Chrome and iPhone Safari where available.
+2. Sign in with Google and add a motorcycle.
+3. Add a refill, then sign out and back in; confirm the motorcycle and refill remain.
+4. Load and clear demo data; verify real records remain unchanged.
+5. Test Clear All only with disposable/test data; confirm the Ledger and Overview reset while motorcycles remain.
+6. Test CSV export, print/PDF, theme selection and mobile layout.
+7. Record bugs with device/browser, steps to reproduce and screenshots (avoid sharing personal account details).
+
+### Outstanding / intentionally deferred
+
+- A custom `.com` domain has not yet been purchased or connected. Continue using the production Vercel URL until a domain is selected and configured.
+- Community, Gear and Fuel Deals remain Coming Soon.
+- Native Android/iOS apps are out of scope; continue with the web/PWA approach.
+- Paid infrastructure and advertising are deferred until beta feedback demonstrates demand.
+- Do not describe the beta as a native app-store app. It is a web app/PWA that users open in their browser and may add to their home screen.
+
