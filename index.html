@@ -861,8 +861,12 @@
         cloudSaveError = null;
         cloudSaveQueue = cloudSaveQueue.then(saveCloudState).catch((error) => {
           cloudSaveError = error;
-          console.error('Tankline cloud save failed:', error);
-          showToast('Cloud save failed: ' + (error.message || 'Please check database permissions.'));
+          console.error('Tankline cloud save failed:', {
+            message: error.message, code: error.code, details: error.details,
+            hint: error.hint, status: error.status, error
+          });
+          const detail = [error.code, error.message, error.details, error.hint].filter(Boolean).join(' · ');
+          showToast('Cloud save failed: ' + (detail || 'Unknown Supabase error'));
         });
       }
     }
@@ -1076,7 +1080,10 @@
         try {
           // Wait for any pending cloud writes before ending the authenticated session.
           await cloudSaveQueue;
-          if (cloudSaveError) throw new Error('Your latest changes were not saved to the cloud. Please resolve the sync issue before signing out.');
+          if (cloudSaveError) {
+            const detail = [cloudSaveError.code, cloudSaveError.message, cloudSaveError.details, cloudSaveError.hint].filter(Boolean).join(' · ');
+            throw new Error('Your latest changes were not saved to the cloud. ' + (detail || 'Unknown Supabase error'));
+          }
           const { error } = await supabaseClient.auth.signOut();
           if (error) throw error;
           closeAccountMenu();
