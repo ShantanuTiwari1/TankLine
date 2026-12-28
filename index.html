@@ -821,6 +821,7 @@
     };
 
     let chartInstance = null;
+    let cloudSaveError = null;
 
     function loadState() {
       try {
@@ -857,9 +858,11 @@
       );
 
       if (currentUser && cloudReady) {
+        cloudSaveError = null;
         cloudSaveQueue = cloudSaveQueue.then(saveCloudState).catch((error) => {
+          cloudSaveError = error;
           console.error('Tankline cloud save failed:', error);
-          showToast('Cloud save failed. Please try again.');
+          showToast('Cloud save failed: ' + (error.message || 'Please check database permissions.'));
         });
       }
     }
@@ -1071,6 +1074,9 @@
       document.getElementById('accountMenuBtn').addEventListener('click', toggleAccountMenu);
       document.getElementById('accountSignOutBtn').addEventListener('click', async () => {
         try {
+          // Wait for any pending cloud writes before ending the authenticated session.
+          await cloudSaveQueue;
+          if (cloudSaveError) throw new Error('Your latest changes were not saved to the cloud. Please resolve the sync issue before signing out.');
           const { error } = await supabaseClient.auth.signOut();
           if (error) throw error;
           closeAccountMenu();
