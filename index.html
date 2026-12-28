@@ -1879,18 +1879,32 @@
       const modelSelect = document.getElementById('vCatalog');
       if (!makeSelect || !modelSelect) return;
       const query = String(searchTerm || '').trim().toLowerCase();
-      const makes = [...new Set(VEHICLE_CATALOG.map((item) => item.make).filter(Boolean))].sort((a,b) => a.localeCompare(b));
-      const previousMake = makeSelect.value;
-      const matchingModelMakes = VEHICLE_CATALOG.filter((item) => [item.model, item.displayName].filter(Boolean).some((value) => value.toLowerCase().includes(query))).map((item) => item.make);
-      const matches = makes.filter((make) => !query || make.toLowerCase().includes(query) || matchingModelMakes.includes(make));
+      const allMakes = [...new Set(VEHICLE_CATALOG.map((item) => item.make).filter(Boolean))].sort((a,b) => a.localeCompare(b));
+      const matchingItems = query
+        ? VEHICLE_CATALOG.filter((item) => [item.make, item.model, item.displayName].filter(Boolean).some((value) => value.toLowerCase().includes(query)))
+        : VEHICLE_CATALOG;
+      const matches = allMakes.filter((make) => !query || make.toLowerCase().includes(query) || matchingItems.some((item) => item.make === make));
       makeSelect.innerHTML = '<option value="">Select manufacturer…</option>' +
         matches.map((make) => '<option value="' + escapeHtml(make) + '">' + escapeHtml(make) + '</option>').join('') +
         '<option value="custom">My bike is not listed</option>';
-      if (matches.includes(previousMake)) makeSelect.value = previousMake;
-      populateVehicleModelOptions(makeSelect.value);
+
+      // If the search points to one manufacturer, select it automatically.
+      const matchingMakes = [...new Set(matchingItems.map((item) => item.make))];
+      const manufacturerMatch = allMakes.find((make) => make.toLowerCase() === query);
+      const selectedMake = manufacturerMatch || (matchingMakes.length === 1 ? matchingMakes[0] : '');
+      makeSelect.value = selectedMake;
+      populateVehicleModelOptions(selectedMake, query);
+
+      // If the search identifies one model, select it and fill its details immediately.
+      const exactModelMatches = matchingItems.filter((item) => item.make === selectedMake);
+      if (selectedMake && exactModelMatches.length === 1 && query &&
+          [exactModelMatches[0].model, exactModelMatches[0].displayName].filter(Boolean).some((value) => value.toLowerCase().includes(query))) {
+        modelSelect.value = exactModelMatches[0].id;
+        updateVehicleCatalogPreview(exactModelMatches[0].id);
+      }
     }
 
-    function populateVehicleModelOptions(make) {
+    function populateVehicleModelOptions(make, searchTerm = '') {
       const select = document.getElementById('vCatalog');
       const help = document.getElementById('vCatalogHelp');
       if (!select) return;
@@ -1901,7 +1915,12 @@
         document.getElementById('vName').focus();
         return;
       }
-      const models = VEHICLE_CATALOG.filter((item) => item.make === make);
+      const query = String(searchTerm || '').trim().toLowerCase();
+      let models = VEHICLE_CATALOG.filter((item) => item.make === make);
+      if (query && !make.toLowerCase().includes(query)) {
+        const filtered = models.filter((item) => [item.model, item.displayName].filter(Boolean).some((value) => value.toLowerCase().includes(query)));
+        if (filtered.length) models = filtered;
+      }
       select.innerHTML = '<option value="">Select model…</option>' +
         models.map((item) => '<option value="' + item.id + '">' + escapeHtml(item.model || item.displayName) + '</option>').join('') +
         '<option value="custom">My bike is not listed</option>';
