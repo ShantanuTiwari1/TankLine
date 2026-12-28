@@ -2044,10 +2044,18 @@
       });
 
       document.getElementById('themeSelect').addEventListener('change', (e) => applyTheme(e.target.value));
-      document.getElementById('vCatalogSearch').addEventListener('input', (e) => populateVehicleCatalogOptions(e.target.value));
+      document.getElementById('vCatalogSearch').addEventListener('input', (e) => {
+        document.getElementById('vMake').value = '';
+        document.getElementById('vCatalog').value = '';
+        updateVehicleCatalogPreview('');
+        populateVehicleCatalogOptions(e.target.value);
+      });
+      document.getElementById('vMake').addEventListener('change', (e) => {
+        document.getElementById('vCatalog').value = '';
+        updateVehicleCatalogPreview('');
+        populateVehicleModelOptions(e.target.value);
+      });
       document.getElementById('vCatalog').addEventListener('change', (e) => {
-        document.getElementById('vCatalogSearch').value = '';
-        populateVehicleCatalogOptions();
         if (e.target.value === 'custom') { document.getElementById('vName').value = ''; document.getElementById('vTank').value = ''; updateVehicleCatalogPreview(''); }
         else updateVehicleCatalogPreview(e.target.value);
       });
