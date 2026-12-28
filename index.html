@@ -669,8 +669,10 @@
       <form id="vehicleForm" class="p-5 space-y-4">
         <input type="hidden" id="editVehicleId" />
         <div>
-          <label for="vCatalog" class="block text-[11px] font-medium text-muted mb-1">Choose a model</label>
+          <label for="vCatalogSearch" class="block text-[11px] font-medium text-muted mb-1">Search motorcycle make or model</label>
+          <input id="vCatalogSearch" type="search" autocomplete="off" placeholder="e.g. Pulsar, Honda, Hunter 350…" class="field w-full px-2.5 py-2 rounded border border-hairline bg-paper text-sm mb-2" />
           <select id="vCatalog" class="field w-full px-2.5 py-2 rounded border border-hairline bg-paper text-sm"><option value="">Choose a motorcycle…</option><option value="royal-enfield-hunter-350">Royal Enfield Hunter 350</option><option value="custom">My bike is not listed</option></select>
+          <p class="mt-1 text-[10px] text-muted">Search by brand or model, then select your bike. You can still enter a custom model.</p>
           <div id="vCatalogPreview" class="hidden mt-3 border border-hairline bg-paper overflow-hidden"><img id="vCatalogImage" alt="Selected motorcycle" class="w-full h-36 object-cover" /><p id="vCatalogCredit" class="px-2.5 py-1.5 text-[10px] text-muted"></p></div>
           <label for="vName" class="block text-[11px] font-medium text-muted mb-1 mt-3">Bike / Model Name</label>
           <input id="vName" type="text" required placeholder="e.g. Royal Enfield Hunter 350" class="field w-full px-2.5 py-2 rounded border border-hairline bg-paper text-sm" />
@@ -1869,12 +1871,19 @@
       showToast('Entry deleted');
     };
 
-    function populateVehicleCatalogOptions() {
+    function populateVehicleCatalogOptions(searchTerm = '') {
       const select = document.getElementById('vCatalog');
       if (!select) return;
       const current = select.value;
-      select.innerHTML = '<option value="">Choose a motorcycle…</option>' + VEHICLE_CATALOG.map((item) => '<option value="' + item.id + '">' + escapeHtml(item.displayName) + '</option>').join('') + '<option value="custom">My bike is not listed</option>';
-      if (current) select.value = current;
+      const query = String(searchTerm || '').trim().toLowerCase();
+      const matches = VEHICLE_CATALOG.filter((item) => {
+        const searchable = [item.make, item.model, item.displayName].filter(Boolean).join(' ').toLowerCase();
+        return !query || searchable.includes(query);
+      });
+      select.innerHTML = '<option value="">Choose a motorcycle…</option>' +
+        matches.map((item) => '<option value="' + item.id + '">' + escapeHtml(item.displayName) + '</option>').join('') +
+        '<option value="custom">My bike is not listed</option>';
+      if (current && Array.from(select.options).some((option) => option.value === current)) select.value = current;
     }
 
     function updateVehicleCatalogPreview(id) {
@@ -1893,6 +1902,8 @@
       document.getElementById('vehicleForm').reset();
       document.getElementById('editVehicleId').value = '';
       document.getElementById('vCatalog').value = '';
+      document.getElementById('vCatalogSearch').value = '';
+      populateVehicleCatalogOptions();
       updateVehicleCatalogPreview('');
       document.getElementById('vehicleModalTitle').textContent = 'Add Bike';
       document.getElementById('vehicleModal').classList.remove('hidden');
@@ -1904,6 +1915,8 @@
       document.getElementById('editVehicleId').value = v.id;
       document.getElementById('vehicleModalTitle').textContent = 'Edit Bike';
       document.getElementById('vName').value = v.name;
+      document.getElementById('vCatalogSearch').value = '';
+      populateVehicleCatalogOptions();
       document.getElementById('vCatalog').value = v.catalogId || 'custom';
       updateVehicleCatalogPreview(v.catalogId);
       document.getElementById('vReg').value = v.reg;
@@ -1999,7 +2012,13 @@
       });
 
       document.getElementById('themeSelect').addEventListener('change', (e) => applyTheme(e.target.value));
-      document.getElementById('vCatalog').addEventListener('change', (e) => { if (e.target.value === 'custom') { document.getElementById('vName').value = ''; document.getElementById('vTank').value = ''; updateVehicleCatalogPreview(''); } else updateVehicleCatalogPreview(e.target.value); });
+      document.getElementById('vCatalogSearch').addEventListener('input', (e) => populateVehicleCatalogOptions(e.target.value));
+      document.getElementById('vCatalog').addEventListener('change', (e) => {
+        document.getElementById('vCatalogSearch').value = '';
+        populateVehicleCatalogOptions();
+        if (e.target.value === 'custom') { document.getElementById('vName').value = ''; document.getElementById('vTank').value = ''; updateVehicleCatalogPreview(''); }
+        else updateVehicleCatalogPreview(e.target.value);
+      });
       document.getElementById('openRefillBtn').addEventListener('click', openRefillModal);
 
       document.querySelectorAll('.tab-btn').forEach((btn) => {
