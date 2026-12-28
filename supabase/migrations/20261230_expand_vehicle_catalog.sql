@@ -1,0 +1,123 @@
+-- Expand the Tankline India two-wheeler catalogue.
+-- Run once in Supabase SQL Editor after the existing vehicle catalogue migration.
+-- Tank capacities are included only where a commonly published specification is available.
+-- Users can always edit the tank capacity when adding their vehicle.
+
+insert into public.vehicle_catalog
+(id, make, model, display_name, engine_cc, tank_capacity_l, active)
+values
+('hero-hf-deluxe','Hero','HF Deluxe','Hero HF Deluxe',97,9.1,true),
+('hero-splendor-plus','Hero','Splendor Plus','Hero Splendor Plus',97,9.8,true),
+('hero-splendor-plus-xtec','Hero','Splendor Plus XTEC','Hero Splendor Plus XTEC',97,9.8,true),
+('hero-passion-plus','Hero','Passion Plus','Hero Passion Plus',97,11,true),
+('hero-glamour','Hero','Glamour','Hero Glamour',125,10,true),
+('hero-glamour-xtec','Hero','Glamour XTEC','Hero Glamour XTEC',125,10,true),
+('hero-xtreme-125r','Hero','Xtreme 125R','Hero Xtreme 125R',125,10,true),
+('hero-xtreme-160r','Hero','Xtreme 160R','Hero Xtreme 160R',163,12,true),
+('hero-xpulse-200-4v','Hero','XPulse 200 4V','Hero XPulse 200 4V',200,13,true),
+('hero-karizma-xmr','Hero','Karizma XMR','Hero Karizma XMR',210,11.8,true),
+('hero-mavrick-440','Hero','Mavrick 440','Hero Mavrick 440',440,13.5,true),
+
+('honda-shine-100','Honda','Shine 100','Honda Shine 100',99,9,true),
+('honda-shine-125','Honda','Shine 125','Honda Shine 125',124,10.5,true),
+('honda-sp125','Honda','SP125','Honda SP125',124,11,true),
+('honda-unicorn','Honda','Unicorn','Honda Unicorn',163,13,true),
+('honda-hornet-2-0','Honda','Hornet 2.0','Honda Hornet 2.0',184,12,true),
+('honda-cb200x','Honda','CB200X','Honda CB200X',184,12,true),
+('honda-cb350','Honda','CB350','Honda CB350',348,15,true),
+('honda-hness-cb350','Honda','Hness CB350','Honda Hness CB350',348,15,true),
+('honda-cb350rs','Honda','CB350RS','Honda CB350RS',348,15,true),
+('honda-cb300r','Honda','CB300R','Honda CB300R',286,10,true),
+('honda-nx500','Honda','NX500','Honda NX500',471,17.5,true),
+
+('tvs-raider-125','TVS','Raider 125','TVS Raider 125',125,10,true),
+('tvs-apache-rtr-160','TVS','Apache RTR 160','TVS Apache RTR 160',160,12,true),
+('tvs-apache-rtr-160-4v','TVS','Apache RTR 160 4V','TVS Apache RTR 160 4V',160,12,true),
+('tvs-apache-rtr-200-4v','TVS','Apache RTR 200 4V','TVS Apache RTR 200 4V',198,12,true),
+('tvs-ronin','TVS','Ronin','TVS Ronin',226,14,true),
+('tvs-apache-rr-310','TVS','Apache RR 310','TVS Apache RR 310',312,11,true),
+('tvs-apache-rtx-300','TVS','Apache RTX 300','TVS Apache RTX 300',299,12.5,true),
+
+('bajaj-platina-100','Bajaj','Platina 100','Bajaj Platina 100',102,11,true),
+('bajaj-ct-110x','Bajaj','CT 110X','Bajaj CT 110X',115,11,true),
+('bajaj-pulsar-125','Bajaj','Pulsar 125','Bajaj Pulsar 125',124,11.5,true),
+('bajaj-pulsar-n150','Bajaj','Pulsar N150','Bajaj Pulsar N150',150,14,true),
+('bajaj-pulsar-n160','Bajaj','Pulsar N160','Bajaj Pulsar N160',165,14,true),
+('bajaj-pulsar-ns160','Bajaj','Pulsar NS160','Bajaj Pulsar NS160',160,12,true),
+('bajaj-pulsar-ns200','Bajaj','Pulsar NS200','Bajaj Pulsar NS200',200,12,true),
+('bajaj-pulsar-rs200','Bajaj','Pulsar RS200','Bajaj Pulsar RS200',200,13,true),
+('bajaj-dominar-250','Bajaj','Dominar 250','Bajaj Dominar 250',249,13,true),
+('bajaj-dominar-400','Bajaj','Dominar 400','Bajaj Dominar 400',373,13,true),
+('bajaj-avenger-160','Bajaj','Avenger Street 160','Bajaj Avenger Street 160',160,13,true),
+
+('royal-enfield-classic-350','Royal Enfield','Classic 350','Royal Enfield Classic 350',349,13,true),
+('royal-enfield-bullet-350','Royal Enfield','Bullet 350','Royal Enfield Bullet 350',349,13,true),
+('royal-enfield-meteor-350','Royal Enfield','Meteor 350','Royal Enfield Meteor 350',349,15,true),
+('royal-enfield-himalayan-450','Royal Enfield','Himalayan 450','Royal Enfield Himalayan 450',452,17,true),
+('royal-enfield-guerrilla-450','Royal Enfield','Guerrilla 450','Royal Enfield Guerrilla 450',452,11,true),
+('royal-enfield-scram-440','Royal Enfield','Scram 440','Royal Enfield Scram 440',443,15,true),
+('royal-enfield-interceptor-650','Royal Enfield','Interceptor 650','Royal Enfield Interceptor 650',648,13.7,true),
+('royal-enfield-continental-gt-650','Royal Enfield','Continental GT 650','Royal Enfield Continental GT 650',648,12.5,true),
+('royal-enfield-super-meteor-650','Royal Enfield','Super Meteor 650','Royal Enfield Super Meteor 650',648,15.7,true),
+('royal-enfield-shotgun-650','Royal Enfield','Shotgun 650','Royal Enfield Shotgun 650',648,13.8,true),
+
+('yamaha-fz-s-fi','Yamaha','FZ-S FI','Yamaha FZ-S FI',149,13,true),
+('yamaha-fz-x','Yamaha','FZ-X','Yamaha FZ-X',149,10,true),
+('yamaha-mt-15-v2','Yamaha','MT-15 V2','Yamaha MT-15 V2',155,10,true),
+('yamaha-r15-v4','Yamaha','R15 V4','Yamaha R15 V4',155,11,true),
+('yamaha-r3','Yamaha','R3','Yamaha R3',321,14,true),
+('yamaha-xsr-155','Yamaha','XSR 155','Yamaha XSR 155',155,10,true),
+
+('suzuki-gixxer','Suzuki','Gixxer','Suzuki Gixxer',155,12,true),
+('suzuki-gixxer-sf','Suzuki','Gixxer SF','Suzuki Gixxer SF',155,12,true),
+('suzuki-gixxer-250','Suzuki','Gixxer 250','Suzuki Gixxer 250',249,12,true),
+('suzuki-gixxer-sf-250','Suzuki','Gixxer SF 250','Suzuki Gixxer SF 250',249,12,true),
+('suzuki-v-strom-sx','Suzuki','V-Strom SX','Suzuki V-Strom SX',249,12,true),
+('suzuki-hayabusa','Suzuki','Hayabusa','Suzuki Hayabusa',1340,20,true),
+
+('ktm-160-duke','KTM','160 Duke','KTM 160 Duke',164,10,true),
+('ktm-200-duke','KTM','200 Duke','KTM 200 Duke',200,13.5,true),
+('ktm-250-duke','KTM','250 Duke','KTM 250 Duke',249,15,true),
+('ktm-390-duke','KTM','390 Duke','KTM 390 Duke',399,15,true),
+('ktm-rc-200','KTM','RC 200','KTM RC 200',200,13.7,true),
+('ktm-rc-390','KTM','RC 390','KTM RC 390',399,13.7,true),
+('ktm-390-adventure','KTM','390 Adventure','KTM 390 Adventure',399,14.5,true),
+
+('triumph-speed-400','Triumph','Speed 400','Triumph Speed 400',398,13,true),
+('triumph-speed-t4','Triumph','Speed T4','Triumph Speed T4',398,13,true),
+('triumph-scrambler-400x','Triumph','Scrambler 400 X','Triumph Scrambler 400 X',398,13,true),
+('triumph-trident-660','Triumph','Trident 660','Triumph Trident 660',660,14,true),
+('triumph-tiger-sport-660','Triumph','Tiger Sport 660','Triumph Tiger Sport 660',660,17.2,true),
+
+('aprilia-rs-457','Aprilia','RS 457','Aprilia RS 457',457,13,true),
+('aprilia-tuono-457','Aprilia','Tuono 457','Aprilia Tuono 457',457,13,true),
+('aprilia-sxr-160','Aprilia','SXR 160','Aprilia SXR 160',160,7,true),
+
+('bmw-g-310-r','BMW Motorrad','G 310 R','BMW Motorrad G 310 R',313,11,true),
+('bmw-g-310-gs','BMW Motorrad','G 310 GS','BMW Motorrad G 310 GS',313,11,true),
+('bmw-g-310-rr','BMW Motorrad','G 310 RR','BMW Motorrad G 310 RR',312,11,true),
+('bmw-f-900-gs','BMW Motorrad','F 900 GS','BMW Motorrad F 900 GS',895,14.5,true),
+
+('kawasaki-ninja-300','Kawasaki','Ninja 300','Kawasaki Ninja 300',296,17,true),
+('kawasaki-ninja-500','Kawasaki','Ninja 500','Kawasaki Ninja 500',451,14,true),
+('kawasaki-z900','Kawasaki','Z900','Kawasaki Z900',948,17,true),
+('kawasaki-versys-650','Kawasaki','Versys 650','Kawasaki Versys 650',649,21,true),
+('kawasaki-vulcan-s','Kawasaki','Vulcan S','Kawasaki Vulcan S',649,14,true),
+
+('jawa-42','Jawa','42','Jawa 42',294,12.5,true),
+('jawa-42-bobber','Jawa','42 Bobber','Jawa 42 Bobber',334,12.5,true),
+('jawa-perak','Jawa','Perak','Jawa Perak',334,14,true),
+('yezdi-adventure','Yezdi','Adventure','Yezdi Adventure',334,15.5,true),
+('yezdi-scrambler','Yezdi','Scrambler','Yezdi Scrambler',334,12.5,true),
+('yezdi-roadster','Yezdi','Roadster','Yezdi Roadster',334,12.5,true),
+('bsa-gold-star-650','BSA','Gold Star 650','BSA Gold Star 650',652,12,true),
+('benelli-leoncino-500','Benelli','Leoncino 500','Benelli Leoncino 500',500,12,true),
+('benelli-302s','Benelli','302S','Benelli 302S',300,16,true),
+('keeway-sr250','Keeway','SR 250','Keeway SR 250',223,14,true)
+on conflict (id) do update set
+  make = excluded.make,
+  model = excluded.model,
+  display_name = excluded.display_name,
+  engine_cc = excluded.engine_cc,
+  tank_capacity_l = excluded.tank_capacity_l,
+  active = true;
