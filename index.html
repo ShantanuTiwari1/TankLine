@@ -1891,9 +1891,15 @@
       const preview = document.getElementById('vCatalogPreview');
       if (!preview) return;
       if (!item) { preview.classList.add('hidden'); return; }
-      document.getElementById('vCatalogImage').src = item.imageUrl;
-      document.getElementById('vCatalogCredit').innerHTML = '<a href="' + item.imageSource + '" target="_blank" rel="noopener noreferrer" class="underline">Photo credit: ' + item.imageCredit + '</a>';
-      preview.classList.remove('hidden');
+      if (item.imageUrl) {
+        document.getElementById('vCatalogImage').src = item.imageUrl;
+        document.getElementById('vCatalogCredit').innerHTML = item.imageSource
+          ? '<a href="' + item.imageSource + '" target="_blank" rel="noopener noreferrer" class="underline">Photo credit: ' + item.imageCredit + '</a>'
+          : 'Photo credit: ' + (item.imageCredit || 'Not provided');
+        preview.classList.remove('hidden');
+      } else {
+        preview.classList.add('hidden');
+      }
       document.getElementById('vName').value = item.displayName;
       if (!document.getElementById('vTank').value) document.getElementById('vTank').value = item.tankCapacity;
     }
