@@ -669,10 +669,13 @@
       <form id="vehicleForm" class="p-5 space-y-4">
         <input type="hidden" id="editVehicleId" />
         <div>
-          <label for="vCatalogSearch" class="block text-[11px] font-medium text-muted mb-1">Search motorcycle make or model</label>
-          <input id="vCatalogSearch" type="search" autocomplete="off" placeholder="e.g. Pulsar, Honda, Hunter 350…" class="field w-full px-2.5 py-2 rounded border border-hairline bg-paper text-sm mb-2" />
-          <select id="vCatalog" class="field w-full px-2.5 py-2 rounded border border-hairline bg-paper text-sm"><option value="">Choose a motorcycle…</option><option value="royal-enfield-hunter-350">Royal Enfield Hunter 350</option><option value="custom">My bike is not listed</option></select>
-          <p class="mt-1 text-[10px] text-muted">Search by brand or model, then select your bike. You can still enter a custom model.</p>
+          <label for="vCatalogSearch" class="block text-[11px] font-medium text-muted mb-1">Find your bike</label>
+          <input id="vCatalogSearch" type="search" autocomplete="off" placeholder="Search manufacturer (e.g. Honda, KTM, Yamaha)…" class="field w-full px-2.5 py-2 rounded border border-hairline bg-paper text-sm mb-2" />
+          <label for="vMake" class="block text-[11px] font-medium text-muted mb-1">1. Manufacturer</label>
+          <select id="vMake" class="field w-full px-2.5 py-2 rounded border border-hairline bg-paper text-sm mb-3"><option value="">Select manufacturer…</option></select>
+          <label for="vCatalog" class="block text-[11px] font-medium text-muted mb-1">2. Model</label>
+          <select id="vCatalog" disabled class="field w-full px-2.5 py-2 rounded border border-hairline bg-paper text-sm"><option value="">Choose a manufacturer first…</option></select>
+          <p id="vCatalogHelp" class="mt-1 text-[10px] text-muted">Choose a manufacturer to see its models. You can also add a bike that isn't listed.</p>
           <div id="vCatalogPreview" class="hidden mt-3 border border-hairline bg-paper overflow-hidden"><img id="vCatalogImage" alt="Selected motorcycle" class="w-full h-36 object-cover" /><p id="vCatalogCredit" class="px-2.5 py-1.5 text-[10px] text-muted"></p></div>
           <label for="vName" class="block text-[11px] font-medium text-muted mb-1 mt-3">Bike / Model Name</label>
           <input id="vName" type="text" required placeholder="e.g. Royal Enfield Hunter 350" class="field w-full px-2.5 py-2 rounded border border-hairline bg-paper text-sm" />
@@ -784,7 +787,7 @@
     const PARTNER_LINKS_KEY = 'tankline_partner_links_v1';
 
     const VALID_THEMES = ['paper', 'charcoal', 'tarmac', 'sage', 'classic-paper', 'classic-charcoal', 'classic-tarmac', 'classic-sage'];
-    const VEHICLE_CATALOG = [{ id:'royal-enfield-hunter-350', displayName:'Royal Enfield Hunter 350', tankCapacity:13, imageUrl:'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Hunter_350_side_view_India_Model.png/960px-Hunter_350_side_view_India_Model.png', imageSource:'https://commons.wikimedia.org/wiki/File:Hunter_350_side_view_India_Model.png', imageCredit:'Pintu dasaundhi / Wikimedia Commons · CC BY-SA 4.0' }];
+    const VEHICLE_CATALOG = [{ id:'royal-enfield-hunter-350', make:'Royal Enfield', model:'Hunter 350', displayName:'Royal Enfield Hunter 350', tankCapacity:13, imageUrl:'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Hunter_350_side_view_India_Model.png/960px-Hunter_350_side_view_India_Model.png', imageSource:'https://commons.wikimedia.org/wiki/File:Hunter_350_side_view_India_Model.png', imageCredit:'Pintu dasaundhi / Wikimedia Commons · CC BY-SA 4.0' }];
 
     let supabaseClient = null;
     let currentUser = null;
@@ -1067,7 +1070,7 @@
       try {
         const catalogResult = await supabaseClient.from('vehicle_catalog').select('*').eq('active', true).order('make').order('model');
         if (!catalogResult.error && catalogResult.data?.length) {
-          VEHICLE_CATALOG.splice(0, VEHICLE_CATALOG.length, ...catalogResult.data.map((item) => ({ id:item.id, displayName:item.display_name, tankCapacity:Number(item.tank_capacity_l)||null, imageUrl:item.image_url, imageSource:item.image_source_url, imageCredit:item.image_credit+' · '+item.image_license })));
+          VEHICLE_CATALOG.splice(0, VEHICLE_CATALOG.length, ...catalogResult.data.map((item) => ({ id:item.id, make:item.make, model:item.model, displayName:item.display_name, tankCapacity:Number(item.tank_capacity_l)||null, imageUrl:item.image_url, imageSource:item.image_source_url, imageCredit:item.image_credit+' · '+item.image_license })));
           populateVehicleCatalogOptions();
         }
       } catch (catalogError) { console.warn('Using built-in vehicle catalogue:', catalogError); }
@@ -1872,18 +1875,37 @@
     };
 
     function populateVehicleCatalogOptions(searchTerm = '') {
-      const select = document.getElementById('vCatalog');
-      if (!select) return;
-      const current = select.value;
+      const makeSelect = document.getElementById('vMake');
+      const modelSelect = document.getElementById('vCatalog');
+      if (!makeSelect || !modelSelect) return;
       const query = String(searchTerm || '').trim().toLowerCase();
-      const matches = VEHICLE_CATALOG.filter((item) => {
-        const searchable = [item.make, item.model, item.displayName].filter(Boolean).join(' ').toLowerCase();
-        return !query || searchable.includes(query);
-      });
-      select.innerHTML = '<option value="">Choose a motorcycle…</option>' +
-        matches.map((item) => '<option value="' + item.id + '">' + escapeHtml(item.displayName) + '</option>').join('') +
+      const makes = [...new Set(VEHICLE_CATALOG.map((item) => item.make).filter(Boolean))].sort((a,b) => a.localeCompare(b));
+      const previousMake = makeSelect.value;
+      const matches = makes.filter((make) => !query || make.toLowerCase().includes(query));
+      makeSelect.innerHTML = '<option value="">Select manufacturer…</option>' +
+        matches.map((make) => '<option value="' + escapeHtml(make) + '">' + escapeHtml(make) + '</option>').join('') +
         '<option value="custom">My bike is not listed</option>';
-      if (current && Array.from(select.options).some((option) => option.value === current)) select.value = current;
+      if (matches.includes(previousMake)) makeSelect.value = previousMake;
+      populateVehicleModelOptions(makeSelect.value);
+    }
+
+    function populateVehicleModelOptions(make) {
+      const select = document.getElementById('vCatalog');
+      const help = document.getElementById('vCatalogHelp');
+      if (!select) return;
+      if (make === 'custom') {
+        select.innerHTML = '<option value="custom">My bike is not listed</option>';
+        select.value = 'custom';
+        select.disabled = true;
+        document.getElementById('vName').focus();
+        return;
+      }
+      const models = VEHICLE_CATALOG.filter((item) => item.make === make);
+      select.innerHTML = '<option value="">Select model…</option>' +
+        models.map((item) => '<option value="' + item.id + '">' + escapeHtml(item.model || item.displayName) + '</option>').join('') +
+        '<option value="custom">My bike is not listed</option>';
+      select.disabled = !make;
+      if (help) help.textContent = make ? 'Select your ' + make + ' model, or choose “My bike is not listed”.' : 'Choose a manufacturer to see its models. You can also add a bike that isn’t listed.';
     }
 
     function updateVehicleCatalogPreview(id) {
@@ -1908,6 +1930,7 @@
       document.getElementById('vehicleForm').reset();
       document.getElementById('editVehicleId').value = '';
       document.getElementById('vCatalog').value = '';
+      document.getElementById('vMake').value = '';
       document.getElementById('vCatalogSearch').value = '';
       populateVehicleCatalogOptions();
       updateVehicleCatalogPreview('');
@@ -1923,6 +1946,9 @@
       document.getElementById('vName').value = v.name;
       document.getElementById('vCatalogSearch').value = '';
       populateVehicleCatalogOptions();
+      const existingCatalogItem = VEHICLE_CATALOG.find((item) => item.id === v.catalogId);
+      document.getElementById('vMake').value = existingCatalogItem?.make || (v.catalogId ? '' : 'custom');
+      populateVehicleModelOptions(document.getElementById('vMake').value);
       document.getElementById('vCatalog').value = v.catalogId || 'custom';
       updateVehicleCatalogPreview(v.catalogId);
       document.getElementById('vReg').value = v.reg;
