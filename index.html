@@ -1365,8 +1365,14 @@
         // Drain earlier writes before deleting, then wait for the server-side delete to finish.
         await cloudSaveQueue;
         if (currentUser && cloudReady) {
-          throwIfSupabaseError(await supabaseClient.from('fuel_logs').delete().eq('user_id', currentUser.id));
-          // Verify the account has no remaining fuel rows before reporting success.
+          const deletion = await supabaseClient.from('fuel_logs').delete().eq('user_id', currentUser.id).select('id');
+          const deletedRows = throwIfSupabaseError(deletion) || [];
+          // PostgREST can return zero deleted rows when SELECT visibility is blocked by RLS.
+          if (deletedRows.length === 0) {
+            const verify = await supabaseClient.from('fuel_logs').select('id').eq('user_id', currentUser.id).limit(1);
+            const remaining = throwIfSupabaseError(verify) || [];
+            if (remaining.length) throw new Error('Supabase did not delete the fuel entries. Check the SELECT and DELETE row-level security policies.');
+          }
           const verify = await supabaseClient.from('fuel_logs').select('id').eq('user_id', currentUser.id).limit(1);
           const remaining = throwIfSupabaseError(verify) || [];
           if (remaining.length) throw new Error('Some fuel entries are still present in the cloud.');
