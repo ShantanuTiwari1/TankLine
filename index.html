@@ -878,8 +878,15 @@
 
     async function saveCloudState() {
       if (!currentUser || !cloudReady) return;
-      if (state.vehicles.length) {
-        const rows = state.vehicles.map((v) => ({
+      // Demo records are deliberately browser-only: their readable sample IDs are
+      // not UUIDs and demo activity must never be written into a user's account.
+      const realVehicles = state.vehicles.filter((v) => !v.isDemo && !String(v.id).startsWith('veh-sample-'));
+      const realVehicleIds = new Set(realVehicles.map((v) => v.id));
+      const realLogs = state.logs.filter((l) =>
+        !String(l.id).startsWith('log-sample-') && realVehicleIds.has(l.vehicleId)
+      );
+      if (realVehicles.length) {
+        const rows = realVehicles.map((v) => ({
           id: v.id,
           user_id: currentUser.id,
           name: v.name,
@@ -890,8 +897,8 @@
         }));
         throwIfSupabaseError(await supabaseClient.from('vehicles').upsert(rows, { onConflict: 'id' }));
       }
-      if (state.logs.length) {
-        const rows = state.logs.map((l) => ({
+      if (realLogs.length) {
+        const rows = realLogs.map((l) => ({
           id: l.id,
           user_id: currentUser.id,
           vehicle_id: l.vehicleId,
@@ -1333,21 +1340,17 @@
       state.activeVehicleId = sampleVehId; state.dateRange = 'all';
       document.getElementById('dateRangeSelect').value = 'all';
       document.getElementById('customRangeBar').classList.add('hidden');
-      saveState(); renderAll(); showToast('Demo ride loaded. Your own records are untouched.');
+      saveState(); renderAll(); showToast('Demo ride loaded for this browser session. Demo data is not saved to your cloud account.');
     };
 
     window.clearSampleRide = async function () {
       const sampleId = 'veh-sample-hunter350';
-      const logIds = state.logs.filter((l) => String(l.id).startsWith('log-sample-')).map((l) => l.id);
       state.logs = state.logs.filter((l) => !String(l.id).startsWith('log-sample-'));
       state.vehicles = state.vehicles.filter((v) => v.id !== sampleId);
       if (state.activeVehicleId === sampleId) state.activeVehicleId = state.vehicles[0]?.id || null;
       saveState(); renderAll();
-      if (currentUser && cloudReady) {
-        try { await cloudSaveQueue; await Promise.all(logIds.map((id) => deleteCloudLog(id))); await deleteCloudVehicle(sampleId); }
-        catch (error) { console.error(error); showToast('Demo cleared locally; cloud cleanup needs another try.'); return; }
-      }
-      showToast('Demo data cleared. Your own records remain.');
+      // Demo records are never uploaded to Supabase, so clearing them is local-only.
+      showToast('Demo data cleared. Your own cloud records remain untouched.');
     };
     window.clearAllFuelEntries = async function () {
       const entriesBeforeClear = state.logs.length;
