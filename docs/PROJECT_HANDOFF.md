@@ -669,3 +669,17 @@ Suggested beta checks:
 - Paid infrastructure and advertising are deferred until beta feedback demonstrates demand.
 - Do not describe the beta as a native app-store app. It is a web app/PWA that users open in their browser and may add to their home screen.
 
+
+
+## 16. Expanded searchable motorcycle catalogue — 30 December 2026
+
+A new catalogue expansion is prepared on branch `feature/expanded-bike-catalog`.
+
+- Adds a Supabase seed migration at `supabase/migrations/20261230_expand_vehicle_catalog.sql` with 96 additional commonly selected India-market motorcycles across Hero, Honda, TVS, Bajaj, Royal Enfield, Yamaha, Suzuki, KTM, Triumph, Aprilia, BMW Motorrad, Kawasaki, Jawa, Yezdi, BSA, Benelli and Keeway.
+- Keeps the existing Hunter 350 record and its Wikimedia Commons image attribution intact.
+- The Add Bike form now includes a search field that filters the catalogue by manufacturer or model before the user selects an entry.
+- Selecting a catalogue model fills the bike name and the catalogue tank-capacity value; users can still edit the capacity or choose “My bike is not listed” and enter a custom model.
+- Most new catalogue entries intentionally have no image; the preview is hidden when no licensed image and attribution are available. Do not scrape or hotlink manufacturer images without checking their reuse rights.
+- The app reads active catalogue rows from `public.vehicle_catalog` in Supabase. The migration must be run manually in Supabase SQL Editor; deploying the frontend alone does not seed the database.
+
+The change is intended for India-market beta users and is a starter catalogue, not an exhaustive global model/variant database. Specifications such as engine displacement and tank capacity should be treated as reference values and can be refined as the catalogue is maintained.

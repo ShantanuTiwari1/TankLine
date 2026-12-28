@@ -669,8 +669,13 @@
       <form id="vehicleForm" class="p-5 space-y-4">
         <input type="hidden" id="editVehicleId" />
         <div>
-          <label for="vCatalog" class="block text-[11px] font-medium text-muted mb-1">Choose a model</label>
-          <select id="vCatalog" class="field w-full px-2.5 py-2 rounded border border-hairline bg-paper text-sm"><option value="">Choose a motorcycle…</option><option value="royal-enfield-hunter-350">Royal Enfield Hunter 350</option><option value="custom">My bike is not listed</option></select>
+          <label for="vCatalogSearch" class="block text-[11px] font-medium text-muted mb-1">Find your bike</label>
+          <input id="vCatalogSearch" type="search" autocomplete="off" placeholder="Search brand or model (e.g. Honda, Pulsar, Hunter 350)…" class="field w-full px-2.5 py-2 rounded border border-hairline bg-paper text-sm mb-2" />
+          <label for="vMake" class="block text-[11px] font-medium text-muted mb-1">1. Manufacturer</label>
+          <select id="vMake" class="field w-full px-2.5 py-2 rounded border border-hairline bg-paper text-sm mb-3"><option value="">Select manufacturer…</option></select>
+          <label for="vCatalog" class="block text-[11px] font-medium text-muted mb-1">2. Model</label>
+          <select id="vCatalog" disabled class="field w-full px-2.5 py-2 rounded border border-hairline bg-paper text-sm"><option value="">Choose a manufacturer first…</option></select>
+          <p id="vCatalogHelp" class="mt-1 text-[10px] text-muted">Choose a manufacturer to see its models. You can also add a bike that isn't listed.</p>
           <div id="vCatalogPreview" class="hidden mt-3 border border-hairline bg-paper overflow-hidden"><img id="vCatalogImage" alt="Selected motorcycle" class="w-full h-36 object-cover" /><p id="vCatalogCredit" class="px-2.5 py-1.5 text-[10px] text-muted"></p></div>
           <label for="vName" class="block text-[11px] font-medium text-muted mb-1 mt-3">Bike / Model Name</label>
           <input id="vName" type="text" required placeholder="e.g. Royal Enfield Hunter 350" class="field w-full px-2.5 py-2 rounded border border-hairline bg-paper text-sm" />
@@ -782,7 +787,7 @@
     const PARTNER_LINKS_KEY = 'tankline_partner_links_v1';
 
     const VALID_THEMES = ['paper', 'charcoal', 'tarmac', 'sage', 'classic-paper', 'classic-charcoal', 'classic-tarmac', 'classic-sage'];
-    const VEHICLE_CATALOG = [{ id:'royal-enfield-hunter-350', displayName:'Royal Enfield Hunter 350', tankCapacity:13, imageUrl:'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Hunter_350_side_view_India_Model.png/960px-Hunter_350_side_view_India_Model.png', imageSource:'https://commons.wikimedia.org/wiki/File:Hunter_350_side_view_India_Model.png', imageCredit:'Pintu dasaundhi / Wikimedia Commons · CC BY-SA 4.0' }];
+    const VEHICLE_CATALOG = [{ id:'royal-enfield-hunter-350', make:'Royal Enfield', model:'Hunter 350', displayName:'Royal Enfield Hunter 350', tankCapacity:13, imageUrl:'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Hunter_350_side_view_India_Model.png/960px-Hunter_350_side_view_India_Model.png', imageSource:'https://commons.wikimedia.org/wiki/File:Hunter_350_side_view_India_Model.png', imageCredit:'Pintu dasaundhi / Wikimedia Commons · CC BY-SA 4.0' }];
 
     let supabaseClient = null;
     let currentUser = null;
@@ -1065,7 +1070,7 @@
       try {
         const catalogResult = await supabaseClient.from('vehicle_catalog').select('*').eq('active', true).order('make').order('model');
         if (!catalogResult.error && catalogResult.data?.length) {
-          VEHICLE_CATALOG.splice(0, VEHICLE_CATALOG.length, ...catalogResult.data.map((item) => ({ id:item.id, displayName:item.display_name, tankCapacity:Number(item.tank_capacity_l)||null, imageUrl:item.image_url, imageSource:item.image_source_url, imageCredit:item.image_credit+' · '+item.image_license })));
+          VEHICLE_CATALOG.splice(0, VEHICLE_CATALOG.length, ...catalogResult.data.map((item) => ({ id:item.id, make:item.make, model:item.model, displayName:item.display_name, tankCapacity:Number(item.tank_capacity_l)||null, imageUrl:item.image_url, imageSource:item.image_source_url, imageCredit:item.image_credit+' · '+item.image_license })));
           populateVehicleCatalogOptions();
         }
       } catch (catalogError) { console.warn('Using built-in vehicle catalogue:', catalogError); }
@@ -1869,12 +1874,58 @@
       showToast('Entry deleted');
     };
 
-    function populateVehicleCatalogOptions() {
+    function populateVehicleCatalogOptions(searchTerm = '') {
+      const makeSelect = document.getElementById('vMake');
+      const modelSelect = document.getElementById('vCatalog');
+      if (!makeSelect || !modelSelect) return;
+      const query = String(searchTerm || '').trim().toLowerCase();
+      const allMakes = [...new Set(VEHICLE_CATALOG.map((item) => item.make).filter(Boolean))].sort((a,b) => a.localeCompare(b));
+      const matchingItems = query
+        ? VEHICLE_CATALOG.filter((item) => [item.make, item.model, item.displayName].filter(Boolean).some((value) => value.toLowerCase().includes(query)))
+        : VEHICLE_CATALOG;
+      const matches = allMakes.filter((make) => !query || make.toLowerCase().includes(query) || matchingItems.some((item) => item.make === make));
+      makeSelect.innerHTML = '<option value="">Select manufacturer…</option>' +
+        matches.map((make) => '<option value="' + escapeHtml(make) + '">' + escapeHtml(make) + '</option>').join('') +
+        '<option value="custom">My bike is not listed</option>';
+
+      // If the search points to one manufacturer, select it automatically.
+      const matchingMakes = [...new Set(matchingItems.map((item) => item.make))];
+      const manufacturerMatch = allMakes.find((make) => make.toLowerCase() === query);
+      const selectedMake = manufacturerMatch || (matchingMakes.length === 1 ? matchingMakes[0] : '');
+      makeSelect.value = selectedMake;
+      populateVehicleModelOptions(selectedMake, query);
+
+      // If the search identifies one model, select it and fill its details immediately.
+      const exactModelMatches = matchingItems.filter((item) => item.make === selectedMake);
+      if (selectedMake && exactModelMatches.length === 1 && query &&
+          [exactModelMatches[0].model, exactModelMatches[0].displayName].filter(Boolean).some((value) => value.toLowerCase().includes(query))) {
+        modelSelect.value = exactModelMatches[0].id;
+        updateVehicleCatalogPreview(exactModelMatches[0].id);
+      }
+    }
+
+    function populateVehicleModelOptions(make, searchTerm = '') {
       const select = document.getElementById('vCatalog');
+      const help = document.getElementById('vCatalogHelp');
       if (!select) return;
-      const current = select.value;
-      select.innerHTML = '<option value="">Choose a motorcycle…</option>' + VEHICLE_CATALOG.map((item) => '<option value="' + item.id + '">' + escapeHtml(item.displayName) + '</option>').join('') + '<option value="custom">My bike is not listed</option>';
-      if (current) select.value = current;
+      if (make === 'custom') {
+        select.innerHTML = '<option value="custom">My bike is not listed</option>';
+        select.value = 'custom';
+        select.disabled = true;
+        document.getElementById('vName').focus();
+        return;
+      }
+      const query = String(searchTerm || '').trim().toLowerCase();
+      let models = VEHICLE_CATALOG.filter((item) => item.make === make);
+      if (query && !make.toLowerCase().includes(query)) {
+        const filtered = models.filter((item) => [item.model, item.displayName].filter(Boolean).some((value) => value.toLowerCase().includes(query)));
+        if (filtered.length) models = filtered;
+      }
+      select.innerHTML = '<option value="">Select model…</option>' +
+        models.map((item) => '<option value="' + item.id + '">' + escapeHtml(item.model || item.displayName) + '</option>').join('') +
+        '<option value="custom">My bike is not listed</option>';
+      select.disabled = !make;
+      if (help) help.textContent = make ? 'Select your ' + make + ' model, or choose “My bike is not listed”.' : 'Choose a manufacturer to see its models. You can also add a bike that isn’t listed.';
     }
 
     function updateVehicleCatalogPreview(id) {
@@ -1882,9 +1933,15 @@
       const preview = document.getElementById('vCatalogPreview');
       if (!preview) return;
       if (!item) { preview.classList.add('hidden'); return; }
-      document.getElementById('vCatalogImage').src = item.imageUrl;
-      document.getElementById('vCatalogCredit').innerHTML = '<a href="' + item.imageSource + '" target="_blank" rel="noopener noreferrer" class="underline">Photo credit: ' + item.imageCredit + '</a>';
-      preview.classList.remove('hidden');
+      if (item.imageUrl) {
+        document.getElementById('vCatalogImage').src = item.imageUrl;
+        document.getElementById('vCatalogCredit').innerHTML = item.imageSource
+          ? '<a href="' + item.imageSource + '" target="_blank" rel="noopener noreferrer" class="underline">Photo credit: ' + item.imageCredit + '</a>'
+          : 'Photo credit: ' + (item.imageCredit || 'Not provided');
+        preview.classList.remove('hidden');
+      } else {
+        preview.classList.add('hidden');
+      }
       document.getElementById('vName').value = item.displayName;
       if (!document.getElementById('vTank').value) document.getElementById('vTank').value = item.tankCapacity;
     }
@@ -1893,6 +1950,9 @@
       document.getElementById('vehicleForm').reset();
       document.getElementById('editVehicleId').value = '';
       document.getElementById('vCatalog').value = '';
+      document.getElementById('vMake').value = '';
+      document.getElementById('vCatalogSearch').value = '';
+      populateVehicleCatalogOptions();
       updateVehicleCatalogPreview('');
       document.getElementById('vehicleModalTitle').textContent = 'Add Bike';
       document.getElementById('vehicleModal').classList.remove('hidden');
@@ -1904,6 +1964,11 @@
       document.getElementById('editVehicleId').value = v.id;
       document.getElementById('vehicleModalTitle').textContent = 'Edit Bike';
       document.getElementById('vName').value = v.name;
+      document.getElementById('vCatalogSearch').value = '';
+      populateVehicleCatalogOptions();
+      const existingCatalogItem = VEHICLE_CATALOG.find((item) => item.id === v.catalogId);
+      document.getElementById('vMake').value = existingCatalogItem?.make || (v.catalogId ? '' : 'custom');
+      populateVehicleModelOptions(document.getElementById('vMake').value);
       document.getElementById('vCatalog').value = v.catalogId || 'custom';
       updateVehicleCatalogPreview(v.catalogId);
       document.getElementById('vReg').value = v.reg;
@@ -1999,7 +2064,21 @@
       });
 
       document.getElementById('themeSelect').addEventListener('change', (e) => applyTheme(e.target.value));
-      document.getElementById('vCatalog').addEventListener('change', (e) => { if (e.target.value === 'custom') { document.getElementById('vName').value = ''; document.getElementById('vTank').value = ''; updateVehicleCatalogPreview(''); } else updateVehicleCatalogPreview(e.target.value); });
+      document.getElementById('vCatalogSearch').addEventListener('input', (e) => {
+        document.getElementById('vMake').value = '';
+        document.getElementById('vCatalog').value = '';
+        updateVehicleCatalogPreview('');
+        populateVehicleCatalogOptions(e.target.value);
+      });
+      document.getElementById('vMake').addEventListener('change', (e) => {
+        document.getElementById('vCatalog').value = '';
+        updateVehicleCatalogPreview('');
+        populateVehicleModelOptions(e.target.value);
+      });
+      document.getElementById('vCatalog').addEventListener('change', (e) => {
+        if (e.target.value === 'custom') { document.getElementById('vName').value = ''; document.getElementById('vTank').value = ''; updateVehicleCatalogPreview(''); }
+        else updateVehicleCatalogPreview(e.target.value);
+      });
       document.getElementById('openRefillBtn').addEventListener('click', openRefillModal);
 
       document.querySelectorAll('.tab-btn').forEach((btn) => {
