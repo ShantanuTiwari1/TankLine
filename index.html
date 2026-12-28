@@ -1341,18 +1341,40 @@
       const confirmed = window.confirm('Delete ALL fuel entries for your account? This includes demo entries. Your saved bikes will remain. This cannot be undone.');
       if (!confirmed) return;
       if (currentUser && !cloudReady) { showToast('Please wait for account sync to finish before clearing entries'); return; }
+
+      // Reset the in-memory and local state first so every dashboard view recalculates from an empty ledger.
+      state.logs = [];
+      state.dateRange = 'all';
+      state.rangeStart = '';
+      state.rangeEnd = '';
+      const rangeSelect = document.getElementById('dateRangeSelect');
+      if (rangeSelect) rangeSelect.value = 'all';
+      document.getElementById('customRangeBar')?.classList.add('hidden');
+      const rangeStart = document.getElementById('rangeStart');
+      const rangeEnd = document.getElementById('rangeEnd');
+      if (rangeStart) rangeStart.value = '';
+      if (rangeEnd) rangeEnd.value = '';
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        vehicles: state.vehicles,
+        logs: [],
+        activeVehicleId: state.activeVehicleId,
+      }));
+      renderAll();
+
       try {
+        // Drain earlier writes before deleting, then wait for the server-side delete to finish.
+        await cloudSaveQueue;
         if (currentUser && cloudReady) {
-          await cloudSaveQueue;
           throwIfSupabaseError(await supabaseClient.from('fuel_logs').delete().eq('user_id', currentUser.id));
+          // Verify the account has no remaining fuel rows before reporting success.
+          const verify = await supabaseClient.from('fuel_logs').select('id').eq('user_id', currentUser.id).limit(1);
+          const remaining = throwIfSupabaseError(verify) || [];
+          if (remaining.length) throw new Error('Some fuel entries are still present in the cloud.');
         }
-        state.logs = [];
-        saveState();
-        renderAll();
         showToast('All fuel entries cleared. Your bikes are still saved.');
       } catch (error) {
         console.error('Tankline clear-all-entries failed:', error);
-        showToast('Could not clear all entries. Nothing was changed locally.');
+        showToast('The dashboard was cleared locally, but cloud deletion needs attention. Refresh after checking your connection.');
       }
     };
 
