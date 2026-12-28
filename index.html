@@ -34,6 +34,10 @@
     };
   </script>
 
+  <!-- Supabase browser client -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+
   <!-- Chart.js -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 
@@ -130,6 +134,92 @@
       }
     }
   </style>
+
+  <!-- Tankline editorial paper design system -->
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Caveat:wght@500;600&display=swap" rel="stylesheet" />
+  <style id="tankline-design-refresh">
+    :root, [data-theme="paper"] {
+      --bg-canvas:#F2EFE6; --bg-surface:#FBF9F2; --border-hairline:#D8D2C4;
+      --text-ink:#202C35; --text-muted:#69747A; --accent-primary:#356B68;
+      --accent-hover:#285653; --accent-contrast:#FDFBF5; --grid-line:#E3DED2;
+    }
+    [data-theme="charcoal"] {
+      --bg-canvas:#20272B; --bg-surface:#293238; --border-hairline:#465158;
+      --text-ink:#EAE8DF; --text-muted:#AAB4B4; --accent-primary:#83AAA1;
+      --accent-hover:#A4C3BA; --accent-contrast:#172126; --grid-line:#3A454B;
+    }
+    [data-theme="tarmac"] {
+      --bg-canvas:#182126; --bg-surface:#222D33; --border-hairline:#3D4A50;
+      --text-ink:#F0EEE6; --text-muted:#AAB2B2; --accent-primary:#C3A66B;
+      --accent-hover:#D4BA84; --accent-contrast:#1C252A; --grid-line:#344148;
+    }
+    [data-theme="sage"] {
+      --bg-canvas:#E9EDE5; --bg-surface:#F7F8F2; --border-hairline:#CDD5C9;
+      --text-ink:#26372F; --text-muted:#68786D; --accent-primary:#52765E;
+      --accent-hover:#3F624B; --accent-contrast:#FBFAF4; --grid-line:#D8DFD4;
+    }
+    /* Original Tankline colour palettes, retained alongside the editorial themes. */
+    [data-theme="classic-paper"] {
+      --bg-canvas:#F7F7F5; --bg-surface:#FFFFFF; --border-hairline:#E5E5E0;
+      --text-ink:#111111; --text-muted:#71717A; --accent-primary:#EA580C;
+      --accent-hover:#C2410C; --accent-contrast:#FFFFFF; --grid-line:#E5E5E0;
+    }
+    [data-theme="classic-charcoal"] {
+      --bg-canvas:#111214; --bg-surface:#1A1C1F; --border-hairline:#2A2D32;
+      --text-ink:#F3F4F6; --text-muted:#9CA3AF; --accent-primary:#F97316;
+      --accent-hover:#EA580C; --accent-contrast:#111214; --grid-line:#2A2D32;
+    }
+    [data-theme="classic-tarmac"] {
+      --bg-canvas:#000000; --bg-surface:#0D0D0D; --border-hairline:#262626;
+      --text-ink:#FFFFFF; --text-muted:#A3A3A3; --accent-primary:#EAB308;
+      --accent-hover:#CA8A04; --accent-contrast:#000000; --grid-line:#262626;
+    }
+    [data-theme="classic-sage"] {
+      --bg-canvas:#EFF2EE; --bg-surface:#FAFCFA; --border-hairline:#D5DDD3;
+      --text-ink:#14221B; --text-muted:#5C6B61; --accent-primary:#15803D;
+      --accent-hover:#166534; --accent-contrast:#FFFFFF; --grid-line:#D5DDD3;
+    }
+    body { font-family:'DM Sans',sans-serif; background-color:var(--bg-canvas);
+      background-image:repeating-linear-gradient(0deg,transparent 0,transparent 31px,rgba(92,111,111,.045) 32px);
+      color:var(--text-ink); }
+    .num { font-family:'IBM Plex Mono',monospace; }
+    header { border-bottom:1px solid var(--border-hairline)!important; background:rgba(242,239,230,.94)!important; }
+    [data-theme="charcoal"] header,[data-theme="tarmac"] header { background:rgba(32,39,43,.94)!important; }
+    [data-theme="classic-charcoal"] header { background:rgba(17,18,20,.94)!important; }
+    [data-theme="classic-tarmac"] header { background:rgba(0,0,0,.94)!important; }
+    header > div { max-width:1040px!important; min-height:68px!important; height:auto!important; padding-top:9px; padding-bottom:9px; }
+    main { max-width:1040px!important; padding-top:30px!important; }
+    .bg-surface { background-color:var(--bg-surface)!important; }
+    .bg-paper { background-color:var(--bg-canvas)!important; }
+    .border-hairline { border-color:var(--border-hairline)!important; }
+    .text-ink { color:var(--text-ink)!important; }
+    .text-muted { color:var(--text-muted)!important; }
+    .text-accent { color:var(--accent-primary)!important; }
+    .btn-accent { background:var(--accent-primary)!important; color:var(--accent-contrast)!important; border:1px solid var(--accent-primary)!important; }
+    .btn-accent:hover { background:var(--accent-hover)!important; }
+    button,select,input,textarea { border-radius:3px!important; }
+    .tab-btn { padding:9px 15px!important; letter-spacing:.01em; }
+    .tab-btn.bg-ink { background:var(--text-ink)!important; color:var(--bg-surface)!important; }
+    #panel-overview .bg-surface,#panel-ledger .bg-surface,#panel-vehicles .bg-surface,#panel-deals .bg-surface,
+    #customRangeBar,.modal-enter { border-radius:4px!important; }
+    #panel-overview .bg-surface,#panel-ledger .bg-surface,#panel-vehicles .bg-surface { box-shadow:2px 3px 0 rgba(32,44,53,.035); }
+    #accountMenuBtn { display:inline-flex!important; align-items:center; min-height:38px; border:1px solid var(--border-hairline)!important; background:var(--bg-surface)!important; color:var(--text-ink)!important; }
+    #authBtn { border:1px solid var(--border-hairline)!important; background:var(--bg-surface)!important; color:var(--text-ink)!important; }
+    #accountMenu { background:var(--bg-surface)!important; border:1px solid var(--border-hairline)!important; box-shadow:4px 5px 0 rgba(32,44,53,.10)!important; }
+    .paper-kicker { font:600 24px 'Caveat',cursive; color:var(--accent-primary); transform:rotate(-2deg); display:inline-block; }
+    .coming-soon-card { position:relative; overflow:hidden; background:var(--bg-surface); border:1px solid var(--border-hairline); box-shadow:3px 4px 0 rgba(32,44,53,.06); }
+    .coming-soon-card:before { content:""; position:absolute; left:28px; top:0; bottom:0; border-left:1px solid rgba(164,105,91,.22); }
+    .coming-soon-card:after { content:""; position:absolute; inset:0; pointer-events:none; opacity:.34;
+      background:repeating-linear-gradient(0deg,transparent 0,transparent 35px,rgba(87,112,119,.10) 36px); }
+    @media(max-width:640px) {
+      header > div { align-items:flex-start!important; flex-wrap:wrap; }
+      header > div > div:last-child { flex-wrap:wrap; justify-content:flex-end; }
+      main { padding-top:20px!important; }
+      #accountMenu { right:0; }
+    }
+    @media print { body { background:#fff!important; } }
+  </style>
+
 </head>
 <body class="bg-paper text-ink min-h-screen transition-colors duration-150">
 
@@ -154,13 +244,39 @@
       <div class="flex items-center gap-2 shrink-0">
         <div class="relative flex items-center">
           <select id="themeSelect" aria-label="Select theme" class="bg-surface border border-hairline rounded px-2 py-1.5 text-[11px] font-medium text-ink focus:outline-none cursor-pointer">
-            <option value="paper">Paper</option>
-            <option value="charcoal">Charcoal</option>
-            <option value="tarmac">Tarmac</option>
-            <option value="sage">Sage</option>
+            <optgroup label="Current themes">
+              <option value="paper">Paper</option>
+              <option value="charcoal">Charcoal</option>
+              <option value="tarmac">Tarmac</option>
+              <option value="sage">Sage</option>
+            </optgroup>
+            <optgroup label="Classic themes">
+              <option value="classic-paper">Classic Paper · Orange</option>
+              <option value="classic-charcoal">Classic Charcoal</option>
+              <option value="classic-tarmac">Classic Night · Yellow</option>
+              <option value="classic-sage">Classic Green</option>
+            </optgroup>
           </select>
         </div>
 
+        <div class="relative flex items-center">
+          <button id="authBtn" type="button" class="px-2.5 py-1.5 rounded border border-hairline bg-surface text-[11px] font-medium text-ink hover:border-ink/40 transition-colors">Sign in with Google</button>
+          <button id="accountMenuBtn" type="button" style="display:inline-flex !important" class="h-9 inline-flex items-center gap-2 rounded border border-hairline bg-surface px-2.5 text-xs font-medium text-ink hover:border-ink/50 focus:outline-none focus:ring-2 focus:ring-accent/40" aria-label="Open account menu" aria-haspopup="true" aria-expanded="false">
+            <span class="flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-full bg-paper text-[10px] font-semibold">
+              <img id="accountAvatar" class="hidden h-full w-full object-cover" alt="" referrerpolicy="no-referrer" />
+              <span id="accountInitials">U</span>
+            </span>
+            <span>Account</span>
+          </button>
+          <div id="accountMenu" class="hidden absolute right-0 top-full mt-2 z-50 w-64 rounded-md border border-hairline bg-surface p-2 shadow-xl">
+            <div class="border-b border-hairline px-3 py-2.5">
+              <p id="accountName" class="truncate text-xs font-semibold text-ink">Your account</p>
+              <p id="accountEmail" class="mt-0.5 truncate text-[11px] text-muted"></p>
+            </div>
+            <a id="manageGoogleAccountLink" href="https://myaccount.google.com/" target="_blank" rel="noopener noreferrer" class="mt-1 block rounded px-3 py-2 text-xs text-ink hover:bg-paper">Manage Google Account ↗</a>
+            <button id="accountSignOutBtn" type="button" class="mt-1 w-full rounded px-3 py-2 text-left text-xs font-medium text-red-600 hover:bg-paper">Sign out</button>
+          </div>
+        </div>
         <button id="openRefillBtn" type="button" class="btn-accent inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-medium tracking-tight transition-colors">
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
             <path d="M12 5v14M5 12h14" />
@@ -190,6 +306,8 @@
         <button data-tab="ledger" class="tab-btn px-3 py-1.5 rounded-sm text-xs font-medium whitespace-nowrap transition-colors">Ledger</button>
         <button data-tab="vehicles" class="tab-btn px-3 py-1.5 rounded-sm text-xs font-medium whitespace-nowrap transition-colors">Vehicles</button>
         <button data-tab="deals" class="tab-btn px-3 py-1.5 rounded-sm text-xs font-medium whitespace-nowrap transition-colors">Fuel Deals</button>
+        <button data-tab="community" class="tab-btn px-3 py-1.5 rounded-sm text-xs font-medium whitespace-nowrap transition-colors">Community</button>
+        <button data-tab="gear" class="tab-btn px-3 py-1.5 rounded-sm text-xs font-medium whitespace-nowrap transition-colors">Gear</button>
       </div>
 
       <div id="rangeFilterWrap" class="flex items-center gap-2">
@@ -216,6 +334,26 @@
 
     <!-- ===================== TAB 1: OVERVIEW ===================== -->
     <section id="panel-overview" class="space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 border border-hairline bg-surface px-4 py-3">
+        <div><p class="text-xs font-semibold">Quick actions</p><p class="text-[11px] text-muted mt-0.5">Log a refill or manage your sample and fuel records.</p></div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="openRefillModal()" class="btn-accent inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold"><svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add Fuel Entry</button>
+          <details class="relative">
+            <summary class="list-none cursor-pointer select-none border border-hairline bg-paper px-3 py-2 text-xs font-medium">More options ▾</summary>
+            <div class="absolute right-0 top-full z-40 mt-2 w-64 border border-hairline bg-surface p-3 shadow-lg">
+              <p class="text-[10px] font-semibold uppercase tracking-wider text-muted">Demo data</p>
+              <div class="mt-2 flex gap-2">
+                <button type="button" onclick="loadSampleRide()" class="flex-1 border border-hairline px-2 py-2 text-xs font-medium">Load demo</button>
+                <button type="button" onclick="clearSampleRide()" class="flex-1 border border-hairline px-2 py-2 text-xs font-medium">Clear demo</button>
+              </div>
+              <div class="my-3 border-t border-hairline"></div>
+              <p class="text-[10px] font-semibold uppercase tracking-wider text-red-600">Danger zone</p>
+              <button id="clearAllFuelEntriesBtn" type="button" onclick="clearAllFuelEntries()" class="mt-2 w-full border border-red-300 px-2 py-2 text-left text-xs font-medium text-red-700 hover:bg-red-50">Clear all fuel entries</button>
+              <p class="mt-1 text-[10px] leading-4 text-muted">Deletes every refill record, including demo entries. Your bikes stay saved.</p>
+            </div>
+          </details>
+        </div>
+      </div>
       <div id="overviewEmptyVehicles" class="hidden bg-surface border border-hairline rounded-md px-6 py-12 text-center">
         <svg class="w-7 h-7 mx-auto text-muted mb-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="5.5" cy="17.5" r="3.5" />
@@ -382,7 +520,7 @@
 
       <div class="pt-4 border-t border-hairline flex flex-wrap items-center justify-between gap-3">
         <p class="text-[11px] text-muted">
-          Data is stored locally in <span class="num">localStorage</span>. Nothing leaves your device.
+          Your bikes and fuel logs are saved to your account when signed in; otherwise they stay in this browser.
         </p>
         <div class="flex items-center gap-3 shrink-0">
           <button type="button" onclick="loadSampleRide()" class="text-[11px] font-medium text-accent hover:underline">
@@ -398,45 +536,50 @@
 
     <!-- ===================== TAB 4: FUEL DEALS ===================== -->
     <section id="panel-deals" class="hidden space-y-5">
-      <div class="bg-surface border border-hairline rounded-md p-4 sm:p-5">
-        <div class="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <p class="text-[11px] font-medium uppercase tracking-wider text-muted">Partner Fuel Vouchers</p>
-            <h2 class="text-base font-semibold tracking-tight mt-1">Pre-paid Pump Vouchers at Discounted Rates</h2>
-            <p class="text-xs text-muted mt-1 leading-relaxed max-w-lg">
-              Buy digital fuel gift cards before filling up and redeem via SMS/app code at the pump POS terminal.
-            </p>
+      <div class="coming-soon-card px-8 py-16 sm:py-20 text-center">
+        <div class="relative z-10 max-w-xl mx-auto pl-3">
+          <span class="paper-kicker">In the works</span>
+          <div class="mt-3 mb-4 flex justify-center">
+            <svg class="w-10 h-10 text-accent" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M13 8h16v31H13zM17 13h8M29 16h5l4 5v12h-9" />
+              <circle cx="34" cy="36" r="3" /><path d="M18 39h8" />
+            </svg>
           </div>
-          <button type="button" onclick="openRedemptionModal('all')" class="px-3 py-1.5 rounded border border-hairline bg-paper text-xs font-medium hover:border-ink/40 transition-colors shrink-0">
-            How Redemption Works
-          </button>
-        </div>
-
-        <div class="mt-4 pt-3 border-t border-hairline flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span class="text-muted">Effective rate benchmark:</span>
-          <span id="dealsRateContext" class="num font-medium">₹104.50 / L (default pump rate)</span>
+          <p class="text-[10px] uppercase tracking-[.22em] text-muted font-semibold">Tankline / Fuel network</p>
+          <h2 class="mt-3 text-2xl sm:text-3xl font-semibold tracking-tight">Fuel deals are on the drawing board.</h2>
+          <p class="mt-3 text-sm leading-7 text-muted max-w-md mx-auto">
+            We’re working on a useful way to find fuel offers and rewards without the noise.
+            This section will open when it’s ready.
+          </p>
+          <div class="mt-7 inline-flex items-center gap-2 border border-hairline bg-paper px-4 py-2 text-xs font-medium text-muted">
+            <span class="h-2 w-2 rounded-full" style="background:var(--accent-primary)"></span>
+            Coming soon
+          </div>
         </div>
       </div>
-
-      <div class="flex items-center gap-1.5 overflow-x-auto">
-        <button type="button" data-brand="all" class="brand-pill px-3 py-1.5 rounded border border-hairline text-xs font-medium transition-colors">All Brands</button>
-        <button type="button" data-brand="IOCL" class="brand-pill px-3 py-1.5 rounded border border-hairline text-xs font-medium transition-colors">IndianOil</button>
-        <button type="button" data-brand="BPCL" class="brand-pill px-3 py-1.5 rounded border border-hairline text-xs font-medium transition-colors">BPCL</button>
-        <button type="button" data-brand="HPCL" class="brand-pill px-3 py-1.5 rounded border border-hairline text-xs font-medium transition-colors">HPCL</button>
-      </div>
-
-      <div id="dealsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
-
-      <div class="bg-surface border border-hairline rounded-md p-4 flex flex-wrap items-center justify-between gap-3">
-        <div class="text-xs text-muted">
-          <span class="font-medium text-ink">Partner Desk:</span> Configure GyFTR / Woohoo / corporate gift-card checkout links for each oil brand.
-        </div>
-        <button type="button" onclick="openPartnerSetupModal()" class="px-3 py-1.5 rounded border border-hairline bg-paper text-xs font-medium hover:border-ink/40 transition-colors shrink-0">
-          Configure Affiliate Links
-        </button>
+      <div class="hidden">
+        <span id="dealsRateContext"></span><div id="dealsGrid"></div>
       </div>
     </section>
 
+    <section id="panel-community" class="hidden space-y-5">
+      <div class="coming-soon-card px-8 py-16 sm:py-20 text-center">
+        <span class="paper-kicker">Find your people</span>
+        <p class="mt-3 text-[10px] uppercase tracking-[.22em] text-muted font-semibold">Tankline / Community</p>
+        <h2 class="mt-3 text-2xl sm:text-3xl font-semibold tracking-tight">Good rides are better shared.</h2>
+        <p class="mt-3 text-sm leading-7 text-muted max-w-md mx-auto">Discover weekend rides, create a route, invite riders and meet people who love the road as much as you do.</p>
+        <div class="mt-7 inline-flex items-center gap-2 border border-hairline bg-paper px-4 py-2 text-xs font-medium text-muted">Coming soon</div>
+      </div>
+    </section>
+    <section id="panel-gear" class="hidden space-y-5">
+      <div class="coming-soon-card px-8 py-16 sm:py-20 text-center">
+        <span class="paper-kicker">Ride prepared</span>
+        <p class="mt-3 text-[10px] uppercase tracking-[.22em] text-muted font-semibold">Tankline / Gear</p>
+        <h2 class="mt-3 text-2xl sm:text-3xl font-semibold tracking-tight">The right kit makes every ride better.</h2>
+        <p class="mt-3 text-sm leading-7 text-muted max-w-md mx-auto">A curated place for helmets, riding jackets, gloves, boots, luggage and useful motorcycle accessories.</p>
+        <div class="mt-7 inline-flex items-center gap-2 border border-hairline bg-paper px-4 py-2 text-xs font-medium text-muted">Coming soon</div>
+      </div>
+    </section>
   </main>
 
   <!-- Subtle Footer -->
@@ -526,7 +669,10 @@
       <form id="vehicleForm" class="p-5 space-y-4">
         <input type="hidden" id="editVehicleId" />
         <div>
-          <label for="vName" class="block text-[11px] font-medium text-muted mb-1">Bike / Model Name</label>
+          <label for="vCatalog" class="block text-[11px] font-medium text-muted mb-1">Choose a model</label>
+          <select id="vCatalog" class="field w-full px-2.5 py-2 rounded border border-hairline bg-paper text-sm"><option value="">Choose a motorcycle…</option><option value="royal-enfield-hunter-350">Royal Enfield Hunter 350</option><option value="custom">My bike is not listed</option></select>
+          <div id="vCatalogPreview" class="hidden mt-3 border border-hairline bg-paper overflow-hidden"><img id="vCatalogImage" alt="Selected motorcycle" class="w-full h-36 object-cover" /><p id="vCatalogCredit" class="px-2.5 py-1.5 text-[10px] text-muted"></p></div>
+          <label for="vName" class="block text-[11px] font-medium text-muted mb-1 mt-3">Bike / Model Name</label>
           <input id="vName" type="text" required placeholder="e.g. Royal Enfield Hunter 350" class="field w-full px-2.5 py-2 rounded border border-hairline bg-paper text-sm" />
         </div>
         <div class="grid grid-cols-2 gap-3">
@@ -635,7 +781,13 @@
     const THEME_KEY = 'tankline_mileage_theme_v2';
     const PARTNER_LINKS_KEY = 'tankline_partner_links_v1';
 
-    const VALID_THEMES = ['paper', 'charcoal', 'tarmac', 'sage'];
+    const VALID_THEMES = ['paper', 'charcoal', 'tarmac', 'sage', 'classic-paper', 'classic-charcoal', 'classic-tarmac', 'classic-sage'];
+    const VEHICLE_CATALOG = [{ id:'royal-enfield-hunter-350', displayName:'Royal Enfield Hunter 350', tankCapacity:13, imageUrl:'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Hunter_350_side_view_India_Model.png/960px-Hunter_350_side_view_India_Model.png', imageSource:'https://commons.wikimedia.org/wiki/File:Hunter_350_side_view_India_Model.png', imageCredit:'Pintu dasaundhi / Wikimedia Commons · CC BY-SA 4.0' }];
+
+    let supabaseClient = null;
+    let currentUser = null;
+    let cloudReady = false;
+    let cloudSaveQueue = Promise.resolve();
 
     const VOUCHER_CATALOG = [
       { id: 'iocl-250', brand: 'IOCL', brandName: 'IndianOil', program: 'IOCPay POS Voucher', faceValue: 250, discountPct: 2.0 },
@@ -669,6 +821,7 @@
     };
 
     let chartInstance = null;
+    let cloudSaveError = null;
 
     function loadState() {
       try {
@@ -703,6 +856,304 @@
           activeVehicleId: state.activeVehicleId,
         })
       );
+
+      if (currentUser && cloudReady) {
+        cloudSaveError = null;
+        cloudSaveQueue = cloudSaveQueue.then(saveCloudState).catch((error) => {
+          cloudSaveError = error;
+          console.error('Tankline cloud save failed:', {
+            message: error.message, code: error.code, details: error.details,
+            hint: error.hint, status: error.status, error
+          });
+          const detail = [error.code, error.message, error.details, error.hint].filter(Boolean).join(' · ');
+          showToast('Cloud save failed: ' + (detail || 'Unknown Supabase error'));
+        });
+      }
+    }
+
+    function throwIfSupabaseError(result) {
+      if (result.error) throw result.error;
+      return result.data;
+    }
+
+    async function saveCloudState() {
+      if (!currentUser || !cloudReady) return;
+      // Demo records are deliberately browser-only: their readable sample IDs are
+      // not UUIDs and demo activity must never be written into a user's account.
+      const realVehicles = state.vehicles.filter((v) => !v.isDemo && !String(v.id).startsWith('veh-sample-'));
+      const realVehicleIds = new Set(realVehicles.map((v) => v.id));
+      const realLogs = state.logs.filter((l) =>
+        !String(l.id).startsWith('log-sample-') && realVehicleIds.has(l.vehicleId)
+      );
+      if (realVehicles.length) {
+        const rows = realVehicles.map((v) => ({
+          id: v.id,
+          user_id: currentUser.id,
+          name: v.name,
+          registration_no: v.reg || null,
+          tank_capacity: v.tankCapacity ?? null,
+          catalog_id: v.catalogId || null,
+          image_url: v.imageUrl || null,
+        }));
+        throwIfSupabaseError(await supabaseClient.from('vehicles').upsert(rows, { onConflict: 'id' }));
+      }
+      if (realLogs.length) {
+        const rows = realLogs.map((l) => ({
+          id: l.id,
+          user_id: currentUser.id,
+          vehicle_id: l.vehicleId,
+          refill_date: l.date,
+          odometer_km: l.odo,
+          litres: l.liters,
+          price_per_litre: l.pricePerLiter,
+          total_paid: l.totalCost,
+          note: l.note || null,
+        }));
+        throwIfSupabaseError(await supabaseClient.from('fuel_logs').upsert(rows, { onConflict: 'id' }));
+      }
+    }
+
+    async function migrateLocalDataIfNeeded(remoteVehicles, remoteLogs) {
+      if (remoteVehicles.length || remoteLogs.length) return;
+      let local = null;
+      try { local = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); } catch (e) {}
+      if (!local || !Array.isArray(local.vehicles) || !local.vehicles.length) return;
+
+      const idMap = new Map();
+      const vehicleRows = local.vehicles.map((v) => {
+        const id = crypto.randomUUID();
+        idMap.set(v.id, id);
+        return {
+          id,
+          user_id: currentUser.id,
+          name: v.name,
+          registration_no: v.reg || null,
+          tank_capacity: v.tankCapacity ?? null,
+          catalog_id: v.catalogId || null,
+          image_url: v.imageUrl || null,
+        };
+      });
+      throwIfSupabaseError(await supabaseClient.from('vehicles').insert(vehicleRows));
+
+      const logRows = (Array.isArray(local.logs) ? local.logs : [])
+        .filter((l) => idMap.has(l.vehicleId))
+        .map((l) => ({
+          id: crypto.randomUUID(),
+          user_id: currentUser.id,
+          vehicle_id: idMap.get(l.vehicleId),
+          refill_date: l.date,
+          odometer_km: l.odo,
+          litres: l.liters,
+          price_per_litre: l.pricePerLiter,
+          total_paid: l.totalCost,
+          note: l.note || null,
+        }));
+      if (logRows.length) throwIfSupabaseError(await supabaseClient.from('fuel_logs').insert(logRows));
+    }
+
+    async function loadCloudState() {
+      const [vehiclesResult, logsResult] = await Promise.all([
+        supabaseClient.from('vehicles').select('*').order('created_at', { ascending: true }),
+        supabaseClient.from('fuel_logs').select('*').order('refill_date', { ascending: true }),
+      ]);
+      const remoteVehicles = throwIfSupabaseError(vehiclesResult) || [];
+      const remoteLogs = throwIfSupabaseError(logsResult) || [];
+
+      await migrateLocalDataIfNeeded(remoteVehicles, remoteLogs);
+      if (!remoteVehicles.length && !remoteLogs.length) {
+        const migratedVehicles = throwIfSupabaseError(await supabaseClient.from('vehicles').select('*').order('created_at', { ascending: true })) || [];
+        const migratedLogs = throwIfSupabaseError(await supabaseClient.from('fuel_logs').select('*').order('refill_date', { ascending: true })) || [];
+        remoteVehicles.splice(0, remoteVehicles.length, ...migratedVehicles);
+        remoteLogs.splice(0, remoteLogs.length, ...migratedLogs);
+      }
+
+      state.vehicles = remoteVehicles.map((v) => ({
+        id: v.id,
+        name: v.name,
+        reg: v.registration_no || '',
+        tankCapacity: v.tank_capacity === null ? null : Number(v.tank_capacity),
+        catalogId: v.catalog_id || null,
+        imageUrl: v.image_url || null,
+      }));
+      state.logs = remoteLogs.map((l) => ({
+        id: l.id,
+        vehicleId: l.vehicle_id,
+        date: l.refill_date,
+        odo: Number(l.odometer_km),
+        liters: Number(l.litres),
+        pricePerLiter: Number(l.price_per_litre),
+        totalCost: Number(l.total_paid),
+        note: l.note || '',
+      }));
+      const validIds = new Set(state.vehicles.map((v) => v.id));
+      state.logs = state.logs.filter((l) => validIds.has(l.vehicleId));
+      state.activeVehicleId = validIds.has(state.activeVehicleId) ? state.activeVehicleId : (state.vehicles[0]?.id || null);
+      cloudReady = true;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ vehicles: state.vehicles, logs: state.logs, activeVehicleId: state.activeVehicleId }));
+      renderAll();
+    }
+
+    function updateAuthUI() {
+      const signInButton = document.getElementById('authBtn');
+      const menuButton = document.getElementById('accountMenuBtn');
+      const avatar = document.getElementById('accountAvatar');
+      const initials = document.getElementById('accountInitials');
+      if (!signInButton || !menuButton) return;
+
+      const name = currentUser?.user_metadata?.full_name ||
+        currentUser?.user_metadata?.name ||
+        currentUser?.email?.split('@')[0] || 'Your account';
+      const email = currentUser?.email || '';
+      const photo = currentUser?.user_metadata?.avatar_url ||
+        currentUser?.user_metadata?.picture || '';
+
+      signInButton.style.setProperty('display', currentUser ? 'none' : 'inline-flex', 'important');
+      menuButton.style.setProperty('display', 'inline-flex', 'important');
+      menuButton.setAttribute('aria-label', currentUser ? 'Account: ' + name : 'Account menu');
+      const accountName = document.getElementById('accountName');
+      const accountEmail = document.getElementById('accountEmail');
+      const manageAccountLink = document.getElementById('manageGoogleAccountLink');
+      const signOutButton = document.getElementById('accountSignOutBtn');
+      if (accountName) accountName.textContent = currentUser ? name : 'Not signed in';
+      if (accountEmail) accountEmail.textContent = email;
+      if (manageAccountLink) manageAccountLink.style.display = currentUser ? 'block' : 'none';
+      if (signOutButton) signOutButton.style.display = currentUser ? 'block' : 'none';
+
+      if (initials) initials.textContent = name.trim().split(/\s+/).slice(0, 2)
+        .map((part) => part[0]).join('').toUpperCase() || 'U';
+      if (avatar && initials) {
+        if (photo) {
+          avatar.src = photo;
+          avatar.classList.remove('hidden');
+          initials.classList.add('hidden');
+          avatar.onerror = () => {
+            avatar.classList.add('hidden');
+            initials.classList.remove('hidden');
+          };
+        } else {
+          avatar.removeAttribute('src');
+          avatar.classList.add('hidden');
+          initials.classList.remove('hidden');
+        }
+      }
+      if (!currentUser) closeAccountMenu();
+    }
+    function closeAccountMenu() {
+      const menu = document.getElementById('accountMenu');
+      const button = document.getElementById('accountMenuBtn');
+      if (menu) menu.classList.add('hidden');
+      if (button) button.setAttribute('aria-expanded', 'false');
+    }
+
+    function toggleAccountMenu() {
+      const menu = document.getElementById('accountMenu');
+      const button = document.getElementById('accountMenuBtn');
+      const willOpen = menu.classList.contains('hidden');
+      menu.classList.toggle('hidden', !willOpen);
+      button.setAttribute('aria-expanded', String(willOpen));
+    }
+
+    async function initSupabaseAuth() {
+      const config = window.TANKLINE_SUPABASE_CONFIG || {};
+      if (!window.supabase || !config.url || !config.publishableKey || config.publishableKey.includes('PASTE_')) {
+        const button = document.getElementById('authBtn');
+        button.disabled = true;
+        button.title = 'Add your Supabase publishable key in supabase-config.js';
+        return;
+      }
+      supabaseClient = window.supabase.createClient(config.url, config.publishableKey);
+      try {
+        const catalogResult = await supabaseClient.from('vehicle_catalog').select('*').eq('active', true).order('make').order('model');
+        if (!catalogResult.error && catalogResult.data?.length) {
+          VEHICLE_CATALOG.splice(0, VEHICLE_CATALOG.length, ...catalogResult.data.map((item) => ({ id:item.id, displayName:item.display_name, tankCapacity:Number(item.tank_capacity_l)||null, imageUrl:item.image_url, imageSource:item.image_source_url, imageCredit:item.image_credit+' · '+item.image_license })));
+          populateVehicleCatalogOptions();
+        }
+      } catch (catalogError) { console.warn('Using built-in vehicle catalogue:', catalogError); }
+      document.getElementById('authBtn').addEventListener('click', async () => {
+        try {
+          const { error } = await supabaseClient.auth.signInWithOAuth({
+            provider: 'google',
+            options: { redirectTo: window.location.origin },
+          });
+          if (error) throw error;
+        } catch (error) {
+          console.error('Tankline authentication error:', error);
+          showToast(error.message || 'Sign-in failed');
+        }
+      });
+
+      document.getElementById('accountMenuBtn').addEventListener('click', toggleAccountMenu);
+      document.getElementById('accountSignOutBtn').addEventListener('click', async () => {
+        try {
+          // Wait for any pending cloud writes before ending the authenticated session.
+          await cloudSaveQueue;
+          if (cloudSaveError) {
+            const detail = [cloudSaveError.code, cloudSaveError.message, cloudSaveError.details, cloudSaveError.hint].filter(Boolean).join(' · ');
+            throw new Error('Your latest changes were not saved to the cloud. ' + (detail || 'Unknown Supabase error'));
+          }
+          const { error } = await supabaseClient.auth.signOut();
+          if (error) throw error;
+          closeAccountMenu();
+          showToast('Signed out');
+        } catch (error) {
+          console.error('Tankline sign-out error:', error);
+          showToast(error.message || 'Could not sign out');
+        }
+      });
+
+      document.addEventListener('click', (event) => {
+        const menu = document.getElementById('accountMenu');
+        const button = document.getElementById('accountMenuBtn');
+        if (menu && button && !menu.contains(event.target) && !button.contains(event.target)) closeAccountMenu();
+      });
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') closeAccountMenu();
+      });
+
+      supabaseClient.auth.onAuthStateChange(async (_event, session) => {
+        currentUser = session?.user || null;
+        cloudReady = false;
+        updateAuthUI();
+        if (currentUser) {
+          try {
+            await loadCloudState();
+            showToast('Your Tankline account is synced');
+          } catch (error) {
+            console.error('Tankline cloud load failed:', error);
+            showToast('Could not load cloud data. Check table access and RLS policies.');
+          }
+        } else {
+          state.vehicles = [];
+          state.logs = [];
+          state.activeVehicleId = null;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ vehicles: [], logs: [], activeVehicleId: null }));
+          renderAll();
+        }
+      });
+
+      const { data, error } = await supabaseClient.auth.getSession();
+      if (error) throw error;
+      if (data.session?.user) {
+        currentUser = data.session.user;
+        updateAuthUI();
+        await loadCloudState();
+      }
+    }
+
+    async function deleteCloudLog(id) {
+      if (!currentUser || !cloudReady) return;
+      throwIfSupabaseError(await supabaseClient.from('fuel_logs').delete().eq('id', id).eq('user_id', currentUser.id));
+    }
+
+    async function deleteCloudVehicle(id) {
+      if (!currentUser || !cloudReady) return;
+      throwIfSupabaseError(await supabaseClient.from('vehicles').delete().eq('id', id).eq('user_id', currentUser.id));
+    }
+
+    async function clearCloudData() {
+      if (!currentUser || !cloudReady) return;
+      throwIfSupabaseError(await supabaseClient.from('fuel_logs').delete().eq('user_id', currentUser.id));
+      throwIfSupabaseError(await supabaseClient.from('vehicles').delete().eq('user_id', currentUser.id));
     }
 
     function savePartnerLinks() {
@@ -878,34 +1329,91 @@
 
     window.loadSampleRide = function () {
       const sampleVehId = 'veh-sample-hunter350';
-      const existingIdx = state.vehicles.findIndex((v) => v.id === sampleVehId);
-      const sampleVehicle = {
-        id: sampleVehId,
-        name: 'Royal Enfield Hunter 350',
-        reg: 'GJ-01-TL-3500',
-        tankCapacity: 13.0,
-      };
-
-      if (existingIdx !== -1) {
-        state.vehicles[existingIdx] = sampleVehicle;
-      } else {
-        state.vehicles.unshift(sampleVehicle);
-      }
-
-      state.logs = state.logs.filter((l) => l.vehicleId !== sampleVehId);
+      state.vehicles = state.vehicles.filter((v) => v.id !== sampleVehId);
+      state.vehicles.unshift({ id: sampleVehId, name: 'Royal Enfield Hunter 350 · Demo', reg: 'DEMO ONLY', tankCapacity: 13, catalogId: 'royal-enfield-hunter-350', imageUrl: VEHICLE_CATALOG.find((x) => x.id === 'royal-enfield-hunter-350')?.imageUrl || null, isDemo: true });
+      state.logs = state.logs.filter((l) => !String(l.id).startsWith('log-sample-'));
       state.logs.push(
-        { id: 'log-sample-1', vehicleId: sampleVehId, date: '2026-10-01', odo: 1200, liters: 8.0, pricePerLiter: 104.5, totalCost: 836.0, note: 'Initial full-tank baseline' },
-        { id: 'log-sample-2', vehicleId: sampleVehId, date: '2026-10-11', odo: 1515, liters: 9.0, pricePerLiter: 104.5, totalCost: 940.5, note: 'IOCL SG Highway (315 km / 9.0 L)' },
-        { id: 'log-sample-3', vehicleId: sampleVehId, date: '2026-10-21', odo: 1844, liters: 8.8, pricePerLiter: 105.0, totalCost: 924.0, note: 'BPCL Ring Road (329 km / 8.8 L)' }
+        { id: 'log-sample-1', vehicleId: sampleVehId, date: '2026-10-01', odo: 1200, liters: 8, pricePerLiter: 104.5, totalCost: 836, note: 'Demo baseline · not a real transaction' },
+        { id: 'log-sample-2', vehicleId: sampleVehId, date: '2026-10-11', odo: 1515, liters: 9, pricePerLiter: 104.5, totalCost: 940.5, note: 'Demo refill · 315 km / 9.0 L' },
+        { id: 'log-sample-3', vehicleId: sampleVehId, date: '2026-10-21', odo: 1844, liters: 8.8, pricePerLiter: 105, totalCost: 924, note: 'Demo refill · 329 km / 8.8 L' }
       );
-
-      state.activeVehicleId = sampleVehId;
-      state.dateRange = 'all';
+      state.activeVehicleId = sampleVehId; state.dateRange = 'all';
       document.getElementById('dateRangeSelect').value = 'all';
       document.getElementById('customRangeBar').classList.add('hidden');
-      saveState();
-      renderAll();
-      showToast('Loaded 3-fill Royal Enfield Hunter 350 sample');
+      saveState(); renderAll(); showToast('Demo ride loaded for this browser session. Demo data is not saved to your cloud account.');
+    };
+
+    window.clearSampleRide = async function () {
+      const sampleId = 'veh-sample-hunter350';
+      state.logs = state.logs.filter((l) => !String(l.id).startsWith('log-sample-'));
+      state.vehicles = state.vehicles.filter((v) => v.id !== sampleId);
+      if (state.activeVehicleId === sampleId) state.activeVehicleId = state.vehicles[0]?.id || null;
+      saveState(); renderAll();
+      // Demo records are never uploaded to Supabase, so clearing them is local-only.
+      showToast('Demo data cleared. Your own cloud records remain untouched.');
+    };
+    window.clearAllFuelEntries = async function () {
+      const entriesBeforeClear = state.logs.length;
+      if (!entriesBeforeClear) { showToast('There are no fuel entries to clear'); return; }
+      const confirmed = window.confirm('Delete ALL fuel entries for your account? This includes demo entries. Your saved bikes will remain. This cannot be undone.');
+      if (!confirmed) return;
+      if (currentUser && !cloudReady) { showToast('Please wait for account sync to finish before clearing entries'); return; }
+
+      const button = document.getElementById('clearAllFuelEntriesBtn');
+      if (button) {
+        button.disabled = true;
+        button.textContent = 'Clearing…';
+        button.classList.add('opacity-60', 'cursor-wait');
+      }
+
+      try {
+        // Wait for any pending writes before deleting. Keep local data intact until
+        // Supabase confirms deletion, so a failed request cannot erase the browser copy.
+        await cloudSaveQueue;
+        if (currentUser && cloudReady) {
+          const rpcResult = await supabaseClient.rpc('clear_my_fuel_logs');
+          const deletedCount = throwIfSupabaseError(rpcResult);
+          if (typeof deletedCount !== 'number') throw new Error('The database did not confirm the number of deleted fuel entries.');
+          if (deletedCount === 0 && entriesBeforeClear > 0) {
+            throw new Error('Supabase deleted zero records although ' + entriesBeforeClear + ' entries are loaded locally. Your local data has been preserved.');
+          }
+          const verify = await supabaseClient.from('fuel_logs').select('id').eq('user_id', currentUser.id).limit(1);
+          const remaining = throwIfSupabaseError(verify) || [];
+          if (remaining.length) throw new Error('Supabase still returns fuel entries after the clear operation. Your local data has been preserved.');
+        }
+
+        // Commit the local reset only after cloud deletion succeeds (or when signed out).
+        state.logs = [];
+        state.dateRange = 'all';
+        state.rangeStart = '';
+        state.rangeEnd = '';
+        const rangeSelect = document.getElementById('dateRangeSelect');
+        if (rangeSelect) rangeSelect.value = 'all';
+        document.getElementById('customRangeBar')?.classList.add('hidden');
+        const rangeStart = document.getElementById('rangeStart');
+        const rangeEnd = document.getElementById('rangeEnd');
+        if (rangeStart) rangeStart.value = '';
+        if (rangeEnd) rangeEnd.value = '';
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          vehicles: state.vehicles,
+          logs: [],
+          activeVehicleId: state.activeVehicleId,
+        }));
+        renderAll();
+        showToast(currentUser && cloudReady
+          ? entriesBeforeClear + ' fuel entr' + (entriesBeforeClear === 1 ? 'y' : 'ies') + ' cleared. Your bikes are still saved.'
+          : 'All local fuel entries cleared. Your bikes are still saved.');
+      } catch (error) {
+        console.error('Tankline clear-all-entries failed:', error);
+        const detail = [error.code, error.message, error.details, error.hint].filter(Boolean).join(' · ');
+        showToast('Could not clear fuel entries. Your local data was preserved. ' + (detail || 'Please try again.'));
+      } finally {
+        if (button) {
+          button.disabled = false;
+          button.textContent = 'Clear all fuel entries';
+          button.classList.remove('opacity-60', 'cursor-wait');
+        }
+      }
     };
 
     function renderAll() {
@@ -1127,13 +1635,16 @@
           const count = state.logs.filter((l) => l.vehicleId === v.id).length;
           return `
             <div class="px-4 py-3.5 flex items-center justify-between gap-3">
-              <div class="min-w-0">
+              <div class="flex items-center gap-3 min-w-0">
+                ${v.imageUrl ? '<img src="' + escapeHtml(v.imageUrl) + '" alt="' + escapeHtml(v.name) + '" class="w-20 h-14 object-cover border border-hairline bg-paper shrink-0" />' : ''}
+                <div class="min-w-0">
                 <div class="flex items-center gap-2">
                   <span class="text-sm font-medium truncate">${escapeHtml(v.name)}</span>
                   ${isActive ? `<span class="text-[10px] font-medium uppercase tracking-wider px-1.5 py-0.5 rounded border border-hairline text-accent">Active</span>` : ''}
                 </div>
                 <div class="text-[11px] text-muted mt-0.5 num">
                   ${escapeHtml(v.reg)}${v.tankCapacity ? ` · ${fmt(v.tankCapacity, 1)} L tank` : ''} · ${count} ${count === 1 ? 'log' : 'logs'}
+                </div>
                 </div>
               </div>
               <div class="flex items-center gap-2.5 shrink-0">
@@ -1226,10 +1737,10 @@
 
     function switchTab(tab) {
       state.activeTab = tab;
-      ['overview', 'ledger', 'vehicles', 'deals'].forEach((t) => {
+      ['overview', 'ledger', 'vehicles', 'deals', 'community', 'gear'].forEach((t) => {
         document.getElementById(`panel-${t}`).classList.toggle('hidden', t !== tab);
       });
-      const hideDateFilter = tab === 'vehicles' || tab === 'deals';
+      const hideDateFilter = ['vehicles', 'deals', 'community', 'gear'].includes(tab);
       document.getElementById('rangeFilterWrap').classList.toggle('hidden', hideDateFilter);
       document.getElementById('customRangeBar').classList.toggle('hidden', hideDateFilter || state.dateRange !== 'custom');
 
@@ -1352,14 +1863,37 @@
 
     window.deleteLog = function (id) {
       state.logs = state.logs.filter((l) => l.id !== id);
+      deleteCloudLog(id).catch((error) => { console.error(error); showToast('Could not delete cloud entry'); });
       saveState();
       renderAll();
       showToast('Entry deleted');
     };
 
+    function populateVehicleCatalogOptions() {
+      const select = document.getElementById('vCatalog');
+      if (!select) return;
+      const current = select.value;
+      select.innerHTML = '<option value="">Choose a motorcycle…</option>' + VEHICLE_CATALOG.map((item) => '<option value="' + item.id + '">' + escapeHtml(item.displayName) + '</option>').join('') + '<option value="custom">My bike is not listed</option>';
+      if (current) select.value = current;
+    }
+
+    function updateVehicleCatalogPreview(id) {
+      const item = VEHICLE_CATALOG.find((x) => x.id === id);
+      const preview = document.getElementById('vCatalogPreview');
+      if (!preview) return;
+      if (!item) { preview.classList.add('hidden'); return; }
+      document.getElementById('vCatalogImage').src = item.imageUrl;
+      document.getElementById('vCatalogCredit').innerHTML = '<a href="' + item.imageSource + '" target="_blank" rel="noopener noreferrer" class="underline">Photo credit: ' + item.imageCredit + '</a>';
+      preview.classList.remove('hidden');
+      document.getElementById('vName').value = item.displayName;
+      if (!document.getElementById('vTank').value) document.getElementById('vTank').value = item.tankCapacity;
+    }
+
     window.openVehicleModal = function () {
       document.getElementById('vehicleForm').reset();
       document.getElementById('editVehicleId').value = '';
+      document.getElementById('vCatalog').value = '';
+      updateVehicleCatalogPreview('');
       document.getElementById('vehicleModalTitle').textContent = 'Add Bike';
       document.getElementById('vehicleModal').classList.remove('hidden');
     };
@@ -1370,6 +1904,8 @@
       document.getElementById('editVehicleId').value = v.id;
       document.getElementById('vehicleModalTitle').textContent = 'Edit Bike';
       document.getElementById('vName').value = v.name;
+      document.getElementById('vCatalog').value = v.catalogId || 'custom';
+      updateVehicleCatalogPreview(v.catalogId);
       document.getElementById('vReg').value = v.reg;
       document.getElementById('vTank').value = v.tankCapacity ?? '';
       document.getElementById('vehicleModal').classList.remove('hidden');
@@ -1389,6 +1925,7 @@
       if (!v) return;
       state.vehicles = state.vehicles.filter((x) => x.id !== id);
       state.logs = state.logs.filter((l) => l.vehicleId !== id);
+      deleteCloudVehicle(id).catch((error) => { console.error(error); showToast('Could not delete cloud bike'); });
       if (state.activeVehicleId === id) state.activeVehicleId = state.vehicles[0]?.id ?? null;
       saveState();
       renderAll();
@@ -1403,6 +1940,7 @@
       state.vehicles = [];
       state.logs = [];
       state.activeVehicleId = null;
+      clearCloudData().catch((error) => { console.error(error); showToast('Could not clear cloud data'); });
       saveState();
       renderAll();
       showToast('All data cleared');
@@ -1455,8 +1993,13 @@
       loadState();
       switchTab('overview');
       renderAll();
+      initSupabaseAuth().catch((error) => {
+        console.error('Tankline Supabase initialization failed:', error);
+        showToast('Could not connect to Supabase');
+      });
 
       document.getElementById('themeSelect').addEventListener('change', (e) => applyTheme(e.target.value));
+      document.getElementById('vCatalog').addEventListener('change', (e) => { if (e.target.value === 'custom') { document.getElementById('vName').value = ''; document.getElementById('vTank').value = ''; updateVehicleCatalogPreview(''); } else updateVehicleCatalogPreview(e.target.value); });
       document.getElementById('openRefillBtn').addEventListener('click', openRefillModal);
 
       document.querySelectorAll('.tab-btn').forEach((btn) => {
@@ -1512,7 +2055,7 @@
         e.preventDefault();
         const editId = document.getElementById('editLogId').value;
         const payload = {
-          id: editId || 'log-' + Date.now(),
+          id: editId || crypto.randomUUID(),
           vehicleId: document.getElementById('fVehicle').value,
           date: document.getElementById('fDate').value,
           odo: parseFloat(document.getElementById('fOdo').value),
@@ -1542,10 +2085,12 @@
         const editId = document.getElementById('editVehicleId').value;
         const tankRaw = document.getElementById('vTank').value;
         const payload = {
-          id: editId || 'veh-' + Date.now(),
+          id: editId || crypto.randomUUID(),
           name: document.getElementById('vName').value.trim(),
+          catalogId: document.getElementById('vCatalog').value && document.getElementById('vCatalog').value !== 'custom' ? document.getElementById('vCatalog').value : null,
+          imageUrl: VEHICLE_CATALOG.find((x) => x.id === document.getElementById('vCatalog').value)?.imageUrl || null,
           reg: document.getElementById('vReg').value.trim().toUpperCase(),
-          tankCapacity: tankRaw ? parseFloat(tankRaw) : null,
+          tankCapacity: tankRaw ? parseFloat(tankRaw) : (VEHICLE_CATALOG.find((x) => x.id === document.getElementById('vCatalog').value)?.tankCapacity || null),
         };
 
         if (editId) {
