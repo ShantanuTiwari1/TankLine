@@ -670,7 +670,7 @@
         <input type="hidden" id="editVehicleId" />
         <div>
           <label for="vCatalogSearch" class="block text-[11px] font-medium text-muted mb-1">Find your bike</label>
-          <input id="vCatalogSearch" type="search" autocomplete="off" placeholder="Search manufacturer (e.g. Honda, KTM, Yamaha)…" class="field w-full px-2.5 py-2 rounded border border-hairline bg-paper text-sm mb-2" />
+          <input id="vCatalogSearch" type="search" autocomplete="off" placeholder="Search brand or model (e.g. Honda, Pulsar, Hunter 350)…" class="field w-full px-2.5 py-2 rounded border border-hairline bg-paper text-sm mb-2" />
           <label for="vMake" class="block text-[11px] font-medium text-muted mb-1">1. Manufacturer</label>
           <select id="vMake" class="field w-full px-2.5 py-2 rounded border border-hairline bg-paper text-sm mb-3"><option value="">Select manufacturer…</option></select>
           <label for="vCatalog" class="block text-[11px] font-medium text-muted mb-1">2. Model</label>
@@ -1881,7 +1881,8 @@
       const query = String(searchTerm || '').trim().toLowerCase();
       const makes = [...new Set(VEHICLE_CATALOG.map((item) => item.make).filter(Boolean))].sort((a,b) => a.localeCompare(b));
       const previousMake = makeSelect.value;
-      const matches = makes.filter((make) => !query || make.toLowerCase().includes(query));
+      const matchingModelMakes = VEHICLE_CATALOG.filter((item) => [item.model, item.displayName].filter(Boolean).some((value) => value.toLowerCase().includes(query))).map((item) => item.make);
+      const matches = makes.filter((make) => !query || make.toLowerCase().includes(query) || matchingModelMakes.includes(make));
       makeSelect.innerHTML = '<option value="">Select manufacturer…</option>' +
         matches.map((make) => '<option value="' + escapeHtml(make) + '">' + escapeHtml(make) + '</option>').join('') +
         '<option value="custom">My bike is not listed</option>';
