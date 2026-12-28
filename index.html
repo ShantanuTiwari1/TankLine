@@ -1365,19 +1365,24 @@
         // Drain earlier writes before deleting, then wait for the server-side delete to finish.
         await cloudSaveQueue;
         if (currentUser && cloudReady) {
-          const deletion = await supabaseClient.from('fuel_logs').delete().eq('user_id', currentUser.id).select('id');
-          const deletedRows = throwIfSupabaseError(deletion) || [];
-          // PostgREST can return zero deleted rows when SELECT visibility is blocked by RLS.
-          if (deletedRows.length === 0) {
-            const verify = await supabaseClient.from('fuel_logs').select('id').eq('user_id', currentUser.id).limit(1);
-            const remaining = throwIfSupabaseError(verify) || [];
-            if (remaining.length) throw new Error('Supabase did not delete the fuel entries. Check the SELECT and DELETE row-level security policies.');
-          }
+          // Use a SECURITY DEFINER RPC scoped to auth.uid() to avoid client DELETE/RLS ambiguity.
+          const rpcResult = await supabaseClient.rpc('clear_my_fuel_logs');
+          const deletedCount = throwIfSupabaseError(rpcResult);
+          if (typeof deletedCount !== 'number') throw new Error('The database did not confirm the number of deleted fuel entries.');
           const verify = await supabaseClient.from('fuel_logs').select('id').eq('user_id', currentUser.id).limit(1);
           const remaining = throwIfSupabaseError(verify) || [];
-          if (remaining.length) throw new Error('Some fuel entries are still present in the cloud.');
+          if (remaining.length) throw new Error('Supabase still returns fuel entries after the clear operation.');
+          state.logs = [];
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            vehicles: state.vehicles,
+            logs: [],
+            activeVehicleId: state.activeVehicleId,
+          }));
+          renderAll();
+          showToast(deletedCount + ' fuel entr' + (deletedCount === 1 ? 'y' : 'ies') + ' cleared. Your bikes are still saved.');
+          return;
         }
-        showToast('All fuel entries cleared. Your bikes are still saved.');
+        showToast('All local fuel entries cleared. Your bikes are still saved.');
       } catch (error) {
         console.error('Tankline clear-all-entries failed:', error);
         showToast('The dashboard was cleared locally, but cloud deletion needs attention. Refresh after checking your connection.');
